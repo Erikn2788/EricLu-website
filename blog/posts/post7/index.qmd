@@ -1,0 +1,109 @@
+---
+title: "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?"
+description: "Exploring income and life expectancy using World Bank data and Plotly."
+date: 2026-10-26
+categories: [Python, Plotly, Economics]
+image: ../../../images/blog7_life_expectancy_groups.png
+---
+
+## Why I did this
+
+People in richer countries tend to live longer. I wanted to know whether poorer countries have been catching up.
+
+Life expectancy has gone up in most of the world, but that alone doesn't mean the gap between rich and poor countries got smaller. If rich countries improved just as fast, the gap would stay about the same.
+
+So I looked at how things changed between 2000 and 2023. I used World Bank data to make an interactive chart in Plotly, then compared countries based on where they started.
+
+## Data
+
+I downloaded three World Bank indicators:
+
+- **GDP per capita:** adjusted for purchasing power parity (PPP), in constant 2021 international dollars.
+- **Life expectancy at birth:** how many years a newborn would be expected to live if current death rates stayed the same.
+- **Population:** used to set the bubble size in the chart.
+
+After dropping missing values and regional aggregates, I had **4,721 observations from 199 countries** between 2000 and 2023.
+
+I prepared the data with Python and Pandas and made the interactive chart with Plotly.
+
+## Income and life expectancy
+
+The chart below puts GDP per capita on the horizontal axis and life expectancy on the vertical axis. Each bubble is a country. Its size shows population and its color shows the region.
+
+<iframe
+  src="../../../images/blog7_income_life_expectancy.html"
+  width="100%"
+  height="750"
+  style="border: none;"
+  title="Interactive chart of GDP per capita and life expectancy">
+</iframe>
+
+*Figure 1. GDP per capita and life expectancy across countries. Use the slider to switch between selected years from 2000 to 2023.*
+
+Hover over a bubble to see the country's name, income, life expectancy, and population. The year slider shows how the picture shifts over time, and clicking the legend lets you focus on one region.
+
+GDP is on a log scale because incomes differ so much across countries.
+
+With one interactive chart, you can follow individual countries over time without making a separate graph for every year. Overall, richer countries tend to live longer, but countries with similar incomes can still end up in very different places.
+
+## Did poorer countries catch up?
+
+For a cleaner comparison, I kept the **191 countries** with data in both 2000 and 2023.
+
+I ranked them by GDP per capita in 2000 and took the poorest 47 and the richest 47. The groups stay fixed, even if a country's income changed later.
+
+![Life expectancy comparison between poorer and richer countries.](../../../images/blog7_life_expectancy_groups.png){width="100%"}
+
+*Figure 2. Average life expectancy in the poorest and richest quarters of countries, classified by GDP per capita in 2000.*
+
+In 2000, average life expectancy was **55.76 years** in the poorer group and **77.13 years** in the richer group, a gap of **21.37 years**.
+
+By 2023, those averages had risen to **65.55** and **81.59 years**.
+
+The poorer group gained **9.79 years** and the richer group gained **4.46 years**. So the gap shrank from **21.37 to 16.04 years**, a drop of **5.33 years**.
+
+Poorer countries did catch up somewhat, but a big gap is still there.
+
+These are simple averages across countries. Each country counts the same, regardless of population.
+
+## Not every country followed the pattern
+
+The averages hide a lot of variation.
+
+![Changes in life expectancy across countries by GDP per capita in 2000.](../../../images/blog7_country_gains.png){width="100%"}
+
+*Figure 3. Life expectancy changes from 2000 to 2023 across 191 countries, plotted against their initial GDP per capita.*
+
+Some countries improved far more than others. **Malawi** gained **21.18 years**, going from 46.17 to 67.35. **Rwanda** gained almost 20 years.
+
+Not every country moved forward, though. Life expectancy in the **West Bank and Gaza** fell by 5.13 years over the same period.
+
+The scatterplot shows why group averages only tell part of the story. Countries that started at similar income levels sometimes saw very different changes.
+
+## Limitations
+
+- Income and life expectancy move together, but that doesn't mean income alone makes people live longer. Health care, education, conflict, and other factors matter too.
+- I grouped countries by their GDP per capita in 2000. Defining "poorer" and "richer" another way could change the results.
+- The group comparison only includes countries with data in both 2000 and 2023, and every country gets equal weight regardless of population.
+
+## Takeaways
+
+Between 2000 and 2023, poorer countries made real progress in catching up. They gained more years on average, and the gap shrank by more than five years.
+
+Still, there was about a 16-year gap in 2023.
+
+Plotly was useful for moving between the big picture and individual countries. The static figures then let me check whether what I saw in the interactive chart actually held up in the group averages.
+
+## Data Sources and Code
+
+- [World Bank — World Development Indicators](https://databank.worldbank.org/source/world-development-indicators)
+- [World Bank API Documentation](https://datahelpdesk.worldbank.org/knowledgebase/articles/889392)
+
+The analysis uses Python, Pandas, Requests, Plotly, and Matplotlib.
+
+- `python/blog_post7_analysis.py` downloads and prepares the data.
+- `python/blog_post7_plot.py` creates the interactive Plotly chart.
+- `python/blog_post7_findings.py` calculates the income-group comparisons.
+- `python/blog_post7_figures.py` makes the two static figures.
+
+The cleaned data and summary results are saved in `data/derived/`.

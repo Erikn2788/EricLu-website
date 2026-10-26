@@ -1,3 +1,4 @@
+
 # Computational Methods for Economists
 
 This repository contains my course website, blog posts, code, data-processing files, and visualizations for **Computational Methods for Economists**.
@@ -14,7 +15,7 @@ The website is built with Quarto and published through GitHub Pages.
 | Blog Post 4 | **How Much Has the Federal Minimum Wage Lost in Purchasing Power?** |
 | Blog Post 5 | **Where Is Poverty Concentrated in Pennsylvania?** |
 | Blog Post 6 | **Matching Generations with SQL: How Much Does Income Persist Across Generations?** |
-| Blog Post 7 | *To be added* |
+| Blog Post 7 | **Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?** |
 | Blog Post 8 | *To be added* |
 | Blog Post 9 | *To be added* |
 | Blog Post 10 | *To be added* |
@@ -32,6 +33,7 @@ The website is built with Quarto and published through GitHub Pages.
 │       ├── post4/
 │       ├── post5/
 │       ├── post6/
+│       ├── post7/
 │       ├── ...
 │       └── post11/
 │
@@ -504,23 +506,77 @@ blog/posts/post6/
 
 ## Blog Post 7
 
-### Topic
+### Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?
 
-*To be added.*
+Blog Post 7 uses World Bank data and Plotly to examine whether countries that were poorer in 2000 caught up with richer countries in life expectancy by 2023.
+
+The interactive scatterplot shows GDP per capita and life expectancy for individual countries across selected years. Two additional figures compare the poorest and richest groups and show changes in life expectancy for individual countries.
 
 ### Data
 
-*To be added.*
+The analysis uses three indicators from the World Bank's World Development Indicators:
+
+| Indicator | World Bank Code |
+|---|---|
+| GDP per capita, PPP (constant 2021 international dollars) | `NY.GDP.PCAP.PP.KD` |
+| Life expectancy at birth | `SP.DYN.LE00.IN` |
+| Total population | `SP.POP.TOTL` |
+
+The cleaned data contain **4,721 country-year observations from 199 countries** between 2000 and 2023.
+
+For the main comparison, I retained **191 countries** with valid data in both years, ranked them by GDP per capita in 2000, and compared the poorest 47 with the richest 47. The groups remain fixed over time, and each country receives equal weight.
+
+The poorest group gained **9.79 years** of life expectancy on average, compared with **4.46 years** for the richest group. The difference between the groups narrowed from **21.37 years** to **16.04 years**.
+
+Data sources:
+
+- [World Bank — World Development Indicators](https://databank.worldbank.org/source/world-development-indicators)
+- [World Bank API Documentation](https://datahelpdesk.worldbank.org/knowledgebase/articles/889392)
 
 ### Replication
 
-Analysis script:
+The analysis uses Python and the `requests`, `pandas`, `plotly`, and `matplotlib` packages.
 
-```text
-R/blog_post7_analysis.R
+Install the required packages:
+
+```bash
+py -m pip install requests pandas plotly matplotlib
 ```
 
-Quarto source:
+From the repository root, run the scripts in this order:
+
+```bash
+py python/blog_post7_analysis.py
+py python/blog_post7_plot.py
+py python/blog_post7_findings.py
+py python/blog_post7_figures.py
+```
+
+The first script downloads and cleans the World Bank data. The second generates the interactive Plotly HTML chart. The third calculates the life expectancy comparison between income groups, and the fourth creates two static figures.
+
+Derived data and summary results:
+
+```text
+data/derived/blog7_world_bank.csv
+data/derived/blog7_convergence_summary.csv
+```
+
+Interactive visualization:
+
+```text
+images/blog7_income_life_expectancy.html
+```
+
+Static figures:
+
+```text
+images/blog7_life_expectancy_groups.png
+images/blog7_country_gains.png
+```
+
+The Plotly HTML file needs to be included as a Quarto website resource so that the interactive chart works on GitHub Pages.
+
+### Quarto Source
 
 ```text
 blog/posts/post7/

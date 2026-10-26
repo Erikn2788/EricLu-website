@@ -171,7 +171,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td>Blog Post 7</td>
-<td><em>To be added</em></td>
+<td><strong>Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?</strong></td>
 </tr>
 <tr class="even">
 <td>Blog Post 8</td>
@@ -203,6 +203,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 │       ├── post4/
 │       ├── post5/
 │       ├── post6/
+│       ├── post7/
 │       ├── ...
 │       └── post11/
 │
@@ -515,27 +516,80 @@ images/blog6_ige_by_age.png</code></pre>
 </section>
 <section id="blog-post-7" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-7">Blog Post 7</h2>
-<section id="topic" class="level3">
-<h3 class="anchored" data-anchor-id="topic">Topic</h3>
-<p><em>To be added.</em></p>
+<section id="did-poorer-countries-catch-up-in-life-expectancy-between-2000-and-2023" class="level3">
+<h3 class="anchored" data-anchor-id="did-poorer-countries-catch-up-in-life-expectancy-between-2000-and-2023">Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?</h3>
+<p>Blog Post 7 uses World Bank data and Plotly to examine whether countries that were poorer in 2000 caught up with richer countries in life expectancy by 2023.</p>
+<p>The interactive scatterplot shows GDP per capita and life expectancy for individual countries across selected years. Two additional figures compare the poorest and richest groups and show changes in life expectancy for individual countries.</p>
 </section>
 <section id="data-5" class="level3">
 <h3 class="anchored" data-anchor-id="data-5">Data</h3>
-<p><em>To be added.</em></p>
+<p>The analysis uses three indicators from the World Bank’s World Development Indicators:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Indicator</th>
+<th>World Bank Code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GDP per capita, PPP (constant 2021 international dollars)</td>
+<td><code>NY.GDP.PCAP.PP.KD</code></td>
+</tr>
+<tr class="even">
+<td>Life expectancy at birth</td>
+<td><code>SP.DYN.LE00.IN</code></td>
+</tr>
+<tr class="odd">
+<td>Total population</td>
+<td><code>SP.POP.TOTL</code></td>
+</tr>
+</tbody>
+</table>
+<p>The cleaned data contain <strong>4,721 country-year observations from 199 countries</strong> between 2000 and 2023.</p>
+<p>For the main comparison, I retained <strong>191 countries</strong> with valid data in both years, ranked them by GDP per capita in 2000, and compared the poorest 47 with the richest 47. The groups remain fixed over time, and each country receives equal weight.</p>
+<p>The poorest group gained <strong>9.79 years</strong> of life expectancy on average, compared with <strong>4.46 years</strong> for the richest group. The difference between the groups narrowed from <strong>21.37 years</strong> to <strong>16.04 years</strong>.</p>
+<p>Data sources:</p>
+<ul>
+<li><a href="https://databank.worldbank.org/source/world-development-indicators">World Bank — World Development Indicators</a></li>
+<li><a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/889392">World Bank API Documentation</a></li>
+</ul>
 </section>
 <section id="replication-5" class="level3">
 <h3 class="anchored" data-anchor-id="replication-5">Replication</h3>
-<p>Analysis script:</p>
-<pre class="text"><code>R/blog_post7_analysis.R</code></pre>
-<p>Quarto source:</p>
+<p>The analysis uses Python and the <code>requests</code>, <code>pandas</code>, <code>plotly</code>, and <code>matplotlib</code> packages.</p>
+<p>Install the required packages:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-m</span> pip install requests pandas plotly matplotlib</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>From the repository root, run the scripts in this order:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> python/blog_post7_analysis.py</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> python/blog_post7_plot.py</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> python/blog_post7_findings.py</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> python/blog_post7_figures.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The first script downloads and cleans the World Bank data. The second generates the interactive Plotly HTML chart. The third calculates the life expectancy comparison between income groups, and the fourth creates two static figures.</p>
+<p>Derived data and summary results:</p>
+<pre class="text"><code>data/derived/blog7_world_bank.csv
+data/derived/blog7_convergence_summary.csv</code></pre>
+<p>Interactive visualization:</p>
+<pre class="text"><code>images/blog7_income_life_expectancy.html</code></pre>
+<p>Static figures:</p>
+<pre class="text"><code>images/blog7_life_expectancy_groups.png
+images/blog7_country_gains.png</code></pre>
+<p>The Plotly HTML file needs to be included as a Quarto website resource so that the interactive chart works on GitHub Pages.</p>
+</section>
+<section id="quarto-source-6" class="level3">
+<h3 class="anchored" data-anchor-id="quarto-source-6">Quarto Source</h3>
 <pre class="text"><code>blog/posts/post7/</code></pre>
 <hr>
 </section>
 </section>
 <section id="blog-post-8" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-8">Blog Post 8</h2>
-<section id="topic-1" class="level3">
-<h3 class="anchored" data-anchor-id="topic-1">Topic</h3>
+<section id="topic" class="level3">
+<h3 class="anchored" data-anchor-id="topic">Topic</h3>
 <p><em>To be added.</em></p>
 </section>
 <section id="data-6" class="level3">
@@ -553,8 +607,8 @@ images/blog6_ige_by_age.png</code></pre>
 </section>
 <section id="blog-post-9" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-9">Blog Post 9</h2>
-<section id="topic-2" class="level3">
-<h3 class="anchored" data-anchor-id="topic-2">Topic</h3>
+<section id="topic-1" class="level3">
+<h3 class="anchored" data-anchor-id="topic-1">Topic</h3>
 <p><em>To be added.</em></p>
 </section>
 <section id="data-7" class="level3">
@@ -572,8 +626,8 @@ images/blog6_ige_by_age.png</code></pre>
 </section>
 <section id="blog-post-10" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-10">Blog Post 10</h2>
-<section id="topic-3" class="level3">
-<h3 class="anchored" data-anchor-id="topic-3">Topic</h3>
+<section id="topic-2" class="level3">
+<h3 class="anchored" data-anchor-id="topic-2">Topic</h3>
 <p><em>To be added.</em></p>
 </section>
 <section id="data-8" class="level3">
@@ -591,8 +645,8 @@ images/blog6_ige_by_age.png</code></pre>
 </section>
 <section id="blog-post-11" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-11">Blog Post 11</h2>
-<section id="topic-4" class="level3">
-<h3 class="anchored" data-anchor-id="topic-4">Topic</h3>
+<section id="topic-3" class="level3">
+<h3 class="anchored" data-anchor-id="topic-3">Topic</h3>
 <p><em>To be added.</em></p>
 </section>
 <section id="data-9" class="level3">

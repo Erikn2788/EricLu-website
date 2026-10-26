@@ -1,97 +1,211 @@
 ---
 title: "What Does a p-Value Really Mean?"
-date: 2026-09-14
-categories:
-  - statistics
-  - econometrics
-  - data-science
+description: "Understanding p-values through a simple coin-flipping experiment."
+date: 2026-09-09
+categories: [Statistics, R, Economics]
+image: ../../../images/blog1_pvalue_distribution.png
 ---
 
-![](figure1.png){width="1000px"}
+## The question
 
-One of the most common misunderstandings in statistics is the meaning of a p-value. Suppose a researcher runs a hypothesis test and obtains a p-value of 0.03. It is tempting to say that there is only a 3% chance that the null hypothesis is true. However, this interpretation is incorrect.
+Research papers often report results like "p = 0.035," and anything below 0.05 is usually called "statistically significant." It's tempting to read p = 0.035 as "there's only a 3.5% chance this result is a fluke," or "a 3.5% chance the null hypothesis is true."
 
-A p-value answers a different question.
+That reading is backwards. The p-value is the chance of seeing data this extreme *if we assume* the null hypothesis is true. It never gives the chance that the hypothesis itself is true. The two sound almost the same, which is exactly why the p-value is easy to misread.
 
-Suppose the null hypothesis is denoted by \(H_0\). The p-value is the probability of observing a result at least as extreme as the one in our data, **assuming that the null hypothesis is true**. In simplified notation,
+I see p-values in almost every regression table in my economics courses, and I wasn't fully clear on this difference myself. In this post I use one simple example, flipping a coin, to show what a p-value measures, why the natural reading flips it around, and where the 0.05 cutoff came from.
 
-\[
-p\text{-value}
-=
-P(\text{data as extreme or more extreme} \mid H_0).
-\]
+## A coin that might be unfair
 
-The important part is the condition "\(H_0\) is true." The p-value does not directly tell us
+Suppose I flip a coin 100 times and get 61 heads. Is the coin unfair?
 
-\[
-P(H_0 \mid \text{data}),
-\]
+A fair coin won't give exactly 50 heads every time. Sometimes you get 47, sometimes 54. So 61 alone doesn't settle anything. What we want to know is how surprising 61 heads would be if the coin really were fair.
 
-which would be the probability that the null hypothesis is true after observing the data. These two probabilities may look similar, but they answer very different questions.
+That starting assumption, "the coin is fair," is called the **null hypothesis**. If we let $p$ stand for the chance that a single flip lands heads, the null hypothesis is
 
-## A Coin Example
+$$H_0: p = 0.5$$
 
-Imagine that we want to determine whether a coin is fair. Our null hypothesis is
+where $H_0$ is just the standard label for the null hypothesis.
 
-\[
-H_0: p = 0.5,
-\]
+If the coin is fair, we can work out exactly how likely every possible result is, from 0 heads to 100. Results near 50 are the most common, and results get rarer the farther they are from 50.
 
-where \(p\) is the probability of getting heads.
+## Calculating the p-value
 
-Now suppose we flip the coin 20 times and observe 18 heads. If the coin is actually fair, the probability of getting 18 or more heads is only about 0.02%.
+The p-value asks: if the coin were fair, how often would we see a result at least as far from 50 as the one we got?
 
-That makes 18 heads look very unusual under the assumption that the coin is fair.
+We got 61, which is 11 above 50. Since an unfair coin could lean toward tails just as easily as heads, a result 11 *below* 50 would be just as suspicious. So we count both sides: 61 or more heads, or 39 or fewer.
 
-The p-value captures exactly this idea. It asks:
+Writing $X$ for the number of heads in 100 flips:
 
-> If the coin really were fair, how likely would it be to observe a result this extreme or even more extreme?
+$$P(X \leq 39 \text{ or } X \geq 61 \text{, assuming the coin is fair}) \approx 0.035$$
 
-If we are doing a two-sided test, we would also count outcomes that are equally extreme in the opposite direction, such as getting 2 or fewer heads.
+So the p-value is about 0.035. In words: **if the coin is fair, a result at least this far from 50 would happen about 3.5% of the time.**
 
-A very small p-value therefore suggests that the observed data are difficult to reconcile with the null hypothesis.
+The figure shows where that number comes from.
 
-However, even a very small p-value does not prove that the null hypothesis is false. It only tells us that the data would be unusual if the null hypothesis were true.
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "The chance of each number of heads in 100 flips of a fair coin. The p-value is the total height of the red bars."
 
-## What a p-Value Does Not Mean
+# Set up the hypothetical experiment
+n <- 100
+observed <- 61
 
-A p-value is often misinterpreted. In particular, it does **not** mean:
+# Calculate the binomial distribution
+heads <- 0:n
+probabilities <- dbinom(
+  heads,
+  size = n,
+  prob = 0.5
+)
 
-- the probability that the null hypothesis is true;
-- the probability that the result happened "by chance";
-- the size or importance of an effect;
-- the probability that the study will replicate.
+# Identify outcomes at least as extreme
+extreme <- heads <= 39 | heads >= 61
 
-For example, a statistically significant result can still have a very small economic effect. With a sufficiently large sample, even a tiny difference can produce a small p-value.
+# Calculate the exact two-sided p-value
+p_value <- sum(probabilities[extreme])
 
-## What Does 0.05 Mean?
+# Find the project's images folder
+if (file.exists("_quarto.yml")) {
+  image_dir <- "images"
+} else {
+  image_dir <- "../../../images"
+}
 
-A common convention is to call a result "statistically significant" when the p-value is below 0.05. This cutoff is useful as a rule of thumb, but it is not a magical boundary between truth and falsehood.
+dir.create(
+  image_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
 
-A p-value of 0.049 and a p-value of 0.051 represent almost the same amount of evidence, even though one may be labeled statistically significant and the other may not.
+image_file <- file.path(
+  image_dir,
+  "blog1_pvalue_distribution.png"
+)
 
-This is why researchers should not focus only on whether a p-value crosses the 0.05 threshold. Effect sizes, confidence intervals, sample size, and the economic meaning of the result also matter.
+# Save a reproducible figure
+png(
+  filename = image_file,
+  width = 1500,
+  height = 900,
+  res = 180
+)
 
-## Why the Concept Feels Unintuitive
+par(
+  mar = c(5, 5, 4, 2),
+  bg = "white"
+)
 
-The p-value is easy to misunderstand because people naturally want to ask:
+bar_colors <- ifelse(
+  extreme,
+  "#D45D5D",
+  "#6A90B5"
+)
 
-> "Given the data, how likely is my hypothesis to be true?"
+plot(
+  heads,
+  probabilities,
+  type = "h",
+  lwd = 4,
+  col = bar_colors,
+  xlim = c(28, 72),
+  ylim = c(0, max(probabilities) * 1.15),
+  xlab = "Number of heads in 100 flips",
+  ylab = "Probability",
+  main = "What Would 100 Flips of a Fair Coin Look Like?"
+)
 
-But the p-value asks the reverse question:
+abline(
+  v = c(39, 61),
+  lty = 2,
+  col = "#D45D5D"
+)
 
-> "Assuming my hypothesis is true, how unusual are these data?"
+legend(
+  "topright",
+  legend = c(
+    "More typical outcomes",
+    "At least as extreme as 61 heads"
+  ),
+  col = c("#6A90B5", "#D45D5D"),
+  lwd = 4,
+  bty = "n",
+  cex = 0.85
+)
 
-That reversal in conditioning is the main reason the concept is unintuitive.
+invisible(dev.off())
 
-## The Main Takeaway
+# Display the saved image in Quarto
+knitr::include_graphics(image_file)
+```
 
-The easiest way to remember the meaning of a p-value is:
+Each bar is the chance of getting exactly that many heads with a fair coin. The blue bars are ordinary results. The red bars are the results at least as far from 50 as ours, on either side. Add up the red bars and you get 0.035.
 
-> A p-value measures how surprising the data are under the null hypothesis.
+## Why it feels backwards
 
-It does **not** measure the probability that the null hypothesis itself is true.
+Now back to the confusion from the opening.
 
-A p-value is therefore one piece of evidence about how well the data fit a hypothesis, not a direct probability that the hypothesis is right or wrong.
+After seeing 61 heads, the question I naturally want answered is: **given what I saw, how likely is it that the coin is fair?**
 
----
+But the p-value we just calculated answers a different question: **if the coin is fair, how likely is what I saw?**
+
+Every step of the calculation started by assuming the coin was fair. So the 0.035 can't tell us whether that assumption is right. It does *not* mean there's a 3.5% chance the coin is fair.
+
+An everyday example makes the difference clearer. If it's raining, the sidewalk is almost certainly wet. But if the sidewalk is wet, that doesn't mean it's almost certainly raining. A sprinkler might have been on. "How likely is a wet sidewalk, given rain" and "how likely is rain, given a wet sidewalk" are two different numbers.
+
+To get the chance that the coin is fair, we'd need something the p-value never uses: how likely the coin was to be unfair *before* we flipped it. If the coin came out of my own pocket, I'd still guess it's probably fair, even after 61 heads. If I bought it at a magic shop, I'd be much more suspicious. The p-value is 0.035 either way.
+
+## Where did 0.05 come from?
+
+The 0.05 cutoff goes back to the statistician Ronald Fisher. In his 1925 book *Statistical Methods for Research Workers*, he described 1 in 20 as a convenient point for judging whether a result deserved attention. For a bell-shaped distribution, a 1-in-20 chance corresponds to a result about 2 standard deviations from the center, where a standard deviation is the typical distance of a result from the average.
+
+That gives a nice way to see the cutoff in our coin example. For 100 flips of a fair coin, the standard deviation of the number of heads is
+
+$$\sqrt{100 \times 0.5 \times 0.5} = 5$$
+
+So a typical result lands about 5 heads away from 50. Two standard deviations is 10 heads, which puts the edge right around 40 and 60. Our 61 is just past that edge. That also explains what happens if we get one fewer head:
+
+| Heads out of 100 | Distance from 50 | p-value | Below 0.05? |
+|---|---|---|---|
+| 60 | 10 | 0.057 | No |
+| 61 | 11 | 0.035 | Yes |
+
+One extra head moves the result from one side of the cutoff to the other, even though 60 and 61 heads are almost equally surprising.
+
+Fisher himself didn't treat 0.05 as a fixed rule. In later writing, he said the level should depend on the situation. The idea of a strict yes-or-no cutoff came more from Jerzy Neyman and Egon Pearson, who in 1933 proposed choosing a significance level before collecting data and then either rejecting the null hypothesis or not. Fisher and Neyman disagreed sharply about this, but the version taught in most classes today mixes their two approaches: Fisher's p-value, combined with Neyman and Pearson's fixed cutoff.
+
+## Significant is not the same as large
+
+A small p-value says a result would be unusual if the null hypothesis were true. It says nothing about how big the effect is. A coin that lands heads 51% of the time is technically unfair, and with enough flips the p-value would be tiny, but for most purposes that coin is fine.
+
+The same thing comes up in economics. A policy can have a statistically significant effect that is too small to matter, and an estimate that misses the cutoff might still be large and worth a closer look, especially with a small sample. In 2016, the American Statistical Association published a statement making this point: conclusions shouldn't rest only on whether a p-value is above or below a cutoff.
+
+## Back to the question
+
+So what does "p = 0.035" mean? It means: if the null hypothesis were true, a result at least this extreme would show up about 3.5% of the time.
+
+It's a statement about how surprising the data are under one assumption, not about whether that assumption is true. And the 0.05 line it gets compared to started out as a rule of thumb.
+
+Now when I read a regression table, I look at the size of the estimate and how uncertain it is, not just whether it has stars next to it.
+
+## Data, Code, and References
+
+This post uses a hypothetical experiment, so no outside data is needed. The figure is made in base R with `dbinom()`, which gives the chance of each number of heads. Both p-values in the table can be checked with R's exact binomial test:
+
+```{r}
+#| echo: true
+#| warning: false
+#| message: false
+
+# Two-sided p-values for 60 and 61 heads out of 100 flips
+binom.test(60, 100, p = 0.5)$p.value
+binom.test(61, 100, p = 0.5)$p.value
+```
+
+References:
+
+- Fisher, R. A. (1925). *Statistical Methods for Research Workers*. Oliver and Boyd.
+- Fisher, R. A. (1956). *Statistical Methods and Scientific Inference*. Oliver and Boyd.
+- Neyman, J., & Pearson, E. S. (1933). On the Problem of the Most Efficient Tests of Statistical Hypotheses. *Philosophical Transactions of the Royal Society of London, Series A*, 231, 289–337.
+- Wasserstein, R. L., & Lazar, N. A. (2016). [The ASA Statement on p-Values: Context, Process, and Purpose](https://doi.org/10.1080/00031305.2016.1154108). *The American Statistician*, 70(2), 129–133.

@@ -130,7 +130,7 @@
     "href": "blog/index.html",
     "title": "Blog",
     "section": "",
-    "text": "Matching Generations with SQL: How Much Does Income Persist Across Generations?\n\n\nUsing Python and SQL to study intergenerational earnings mobility with NLSY data.\n\n\n\n\n\nOct 23, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhere Is Poverty Concentrated in Pennsylvania?\n\n\nExploring county-level poverty rates across Pennsylvania using Census data and Python.\n\n\n\n\n\nOct 19, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Much Has the Federal Minimum Wage Lost in Purchasing Power?\n\n\n\n\n\n\n\n\nOct 5, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Unequal Was the COVID-19 Unemployment Shock Across Education Groups?\n\n\n\n\n\n\n\n\nSep 28, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Skills Show Up Most in Data, AI, and ML Jobs?\n\n\n\n\n\n\n\n\nSep 20, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Does a p-Value Really Mean?\n\n\n\n\n\n\n\n\nSep 14, 2026\n\n\n\n\n\nNo matching items"
+    "text": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?\n\n\nExploring income and life expectancy using World Bank data and Plotly.\n\n\n\n\n\nOct 26, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nMatching Generations with SQL: How Much Does Income Persist Across Generations?\n\n\nUsing Python and SQL to study intergenerational earnings mobility with NLSY data.\n\n\n\n\n\nOct 23, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhere Is Poverty Concentrated in Pennsylvania?\n\n\nExploring county-level poverty rates across Pennsylvania using Census data and Python.\n\n\n\n\n\nOct 19, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Much Has the Federal Minimum Wage Lost in Purchasing Power?\n\n\n\n\n\n\n\n\nOct 5, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Unequal Was the COVID-19 Unemployment Shock Across Education Groups?\n\n\n\n\n\n\n\n\nSep 28, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Skills Show Up Most in Data, AI, and ML Jobs?\n\n\n\n\n\n\n\n\nSep 20, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Does a p-Value Really Mean?\n\n\nUnderstanding p-values through a simple coin-flipping experiment.\n\n\n\n\n\nSep 9, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "about.html",
@@ -179,7 +179,7 @@
     "href": "blog/posts/post1/Untitled.html",
     "title": "What Does a p-Value Really Mean?",
     "section": "",
-    "text": "One of the most common misunderstandings in statistics is the meaning of a p-value. Suppose a researcher runs a hypothesis test and obtains a p-value of 0.03. It is tempting to say that there is only a 3% chance that the null hypothesis is true. However, this interpretation is incorrect.\nA p-value answers a different question.\nSuppose the null hypothesis is denoted by (H_0). The p-value is the probability of observing a result at least as extreme as the one in our data, assuming that the null hypothesis is true. In simplified notation,\n[ p = P( H_0). ]\nThe important part is the condition “(H_0) is true.” The p-value does not directly tell us\n[ P(H_0 ), ]\nwhich would be the probability that the null hypothesis is true after observing the data. These two probabilities may look similar, but they answer very different questions."
+    "text": "Research papers often report results like “p = 0.035,” and anything below 0.05 is usually called “statistically significant.” It’s tempting to read p = 0.035 as “there’s only a 3.5% chance this result is a fluke,” or “a 3.5% chance the null hypothesis is true.”\nThat reading is backwards. The p-value is the chance of seeing data this extreme if we assume the null hypothesis is true. It never gives the chance that the hypothesis itself is true. The two sound almost the same, which is exactly why the p-value is easy to misread.\nI see p-values in almost every regression table in my economics courses, and I wasn’t fully clear on this difference myself. In this post I use one simple example, flipping a coin, to show what a p-value measures, why the natural reading flips it around, and where the 0.05 cutoff came from."
   },
   {
     "objectID": "blog/posts/post1/Untitled.html#a-coin-example",
@@ -439,5 +439,264 @@
     "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
     "section": "Data Sources and Code",
     "text": "Data Sources and Code\n\nNLSY79\nNLSY79 Child and Young Adult\nBLS Consumer Price Index\n\nThe analysis uses Python, SQLite, Pandas, Statsmodels, and Matplotlib.\n\npython/blog_post6_download.py downloads the original NLS data.\npython/blog_post6_analysis.py prepares the data, does the SQL matching, estimates the IGE, and makes both figures.\n\nThe individual-level NLS data are not included in the public repo."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html",
+    "href": "blog/posts/post7/index.html",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "",
+    "text": "People in richer countries tend to live longer. I wanted to know whether poorer countries have been catching up.\nLife expectancy has gone up in most of the world, but that alone doesn’t mean the gap between rich and poor countries got smaller. If rich countries improved just as fast, the gap would stay about the same.\nSo I looked at how things changed between 2000 and 2023. I used World Bank data to make an interactive chart in Plotly, then compared countries based on where they started."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#introduction",
+    "href": "blog/posts/post7/index.html#introduction",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "",
+    "text": "Did poorer countries catch up with richer countries in life expectancy between 2000 and 2023?\nI used World Bank data to compare GDP per capita and life expectancy across countries. The interactive chart below lets readers explore the relationship over time."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#explore-the-data",
+    "href": "blog/posts/post7/index.html#explore-the-data",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Explore the Data",
+    "text": "Explore the Data\nUse the year slider to see how the relationship changes. Hover over a country to view its GDP per capita, life expectancy, and population. Click a region in the legend to show or hide it."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#findings",
+    "href": "blog/posts/post7/index.html#findings",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Findings",
+    "text": "Findings\nTo be completed after examining the data."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#data-sources-and-code",
+    "href": "blog/posts/post7/index.html#data-sources-and-code",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Data Sources and Code",
+    "text": "Data Sources and Code\n\nWorld Bank — World Development Indicators\nWorld Bank API Documentation\n\nThe analysis uses Python, Pandas, Requests, Plotly, and Matplotlib.\n\npython/blog_post7_analysis.py downloads and prepares the data.\npython/blog_post7_plot.py creates the interactive Plotly chart.\npython/blog_post7_findings.py calculates the income-group comparisons.\npython/blog_post7_figures.py makes the two static figures.\n\nThe cleaned data and summary results are saved in data/derived/."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#why-i-did-this",
+    "href": "blog/posts/post7/index.html#why-i-did-this",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "",
+    "text": "People in richer countries tend to live longer. I wanted to know whether poorer countries have been catching up.\nLife expectancy has gone up in most of the world, but that alone doesn’t mean the gap between rich and poor countries got smaller. If rich countries improved just as fast, the gap would stay about the same.\nSo I looked at how things changed between 2000 and 2023. I used World Bank data to make an interactive chart in Plotly, then compared countries based on where they started."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#data",
+    "href": "blog/posts/post7/index.html#data",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Data",
+    "text": "Data\nI downloaded three World Bank indicators:\n\nGDP per capita: adjusted for purchasing power parity (PPP), in constant 2021 international dollars.\nLife expectancy at birth: how many years a newborn would be expected to live if current death rates stayed the same.\nPopulation: used to set the bubble size in the chart.\n\nAfter dropping missing values and regional aggregates, I had 4,721 observations from 199 countries between 2000 and 2023.\nI prepared the data with Python and Pandas and made the interactive chart with Plotly."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#exploring-the-relationship",
+    "href": "blog/posts/post7/index.html#exploring-the-relationship",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Exploring the relationship",
+    "text": "Exploring the relationship\nThe chart below plots GDP per capita against life expectancy. Each bubble represents a country. Bubble size shows population, and colors identify regions.\n\n\nFigure 1. GDP per capita and life expectancy across countries, using World Bank data. Use the year slider to switch between 2000 and 2023.\nThe horizontal axis uses a logarithmic scale because income levels vary so much across countries.\nThe interactive features make it easier to explore the data. You can hover over a bubble to identify a country and see its income, life expectancy, and population. The year slider lets you compare the distribution across six selected years. You can also click a region in the legend to hide or show countries from that region.\nThis is more useful than looking at separate static charts because the same countries can be explored across different years."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#did-the-gap-actually-narrow",
+    "href": "blog/posts/post7/index.html#did-the-gap-actually-narrow",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Did the gap actually narrow?",
+    "text": "Did the gap actually narrow?\nTo answer that question, I focused on the 191 countries with complete data in both 2000 and 2023.\nI ranked them by GDP per capita in 2000. Then I compared the poorest 47 countries with the richest 47 countries. I kept those groups fixed, so countries didn’t switch groups if their incomes changed later.\nThe results were fairly clear.\nIn 2000, the poorest group had an average life expectancy of 55.76 years, compared with 77.13 years for the richest group. That was a gap of 21.37 years.\nBy 2023, average life expectancy had risen to 65.55 years in the poorer group and 81.59 years in the richer group.\nThe poorer countries gained 9.79 years, while the richer countries gained 4.46 years. As a result, the gap narrowed from 21.37 to 16.04 years, a reduction of 5.33 years.\nThese are country averages, not population-weighted averages. Every country counts equally, regardless of its population."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#looking-at-individual-countries",
+    "href": "blog/posts/post7/index.html#looking-at-individual-countries",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Looking at individual countries",
+    "text": "Looking at individual countries\nThe interactive chart also helps identify countries that don’t follow the overall pattern.\nFor example, Malawi had a life expectancy of 46.17 years in 2000 and 67.35 years in 2023, an increase of 21.18 years. Rwanda also gained nearly 20 years.\nNot every country improved, though. The West Bank and Gaza recorded a decline of 5.13 years over the same period.\nThese examples show why I like the interactive format. Group averages tell us about the overall trend, but hovering over individual countries makes it easier to find exceptions worth investigating."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#limitations",
+    "href": "blog/posts/post7/index.html#limitations",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Limitations",
+    "text": "Limitations\n\nIncome and life expectancy move together, but that doesn’t mean income alone makes people live longer. Health care, education, conflict, and other factors matter too.\nI grouped countries by their GDP per capita in 2000. Defining “poorer” and “richer” another way could change the results.\nThe group comparison only includes countries with data in both 2000 and 2023, and every country gets equal weight regardless of population."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#takeaways",
+    "href": "blog/posts/post7/index.html#takeaways",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Takeaways",
+    "text": "Takeaways\nBetween 2000 and 2023, poorer countries made real progress in catching up. They gained more years on average, and the gap shrank by more than five years.\nStill, there was about a 16-year gap in 2023.\nPlotly was useful for moving between the big picture and individual countries. The static figures then let me check whether what I saw in the interactive chart actually held up in the group averages."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#exploring-income-and-life-expectancy",
+    "href": "blog/posts/post7/index.html#exploring-income-and-life-expectancy",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Exploring income and life expectancy",
+    "text": "Exploring income and life expectancy\nThe chart below shows GDP per capita on the horizontal axis and life expectancy on the vertical axis. Each bubble represents a country, with size showing population and color showing region.\n\n\nFigure 1. GDP per capita and life expectancy across countries. Use the slider to switch between selected years from 2000 to 2023.\nYou can hover over a bubble to see the country’s name, income, life expectancy, and population. You can also use the year slider to see how the distribution changes, or click the legend to focus on a particular region.\nI used a logarithmic scale for GDP because income differences between countries are so large.\nThe interactive chart makes it easier to explore individual countries without needing a separate graph for every year. The general pattern is that richer countries tend to have higher life expectancy, but countries with similar incomes can still have quite different outcomes."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#did-poorer-countries-catch-up",
+    "href": "blog/posts/post7/index.html#did-poorer-countries-catch-up",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Did poorer countries catch up?",
+    "text": "Did poorer countries catch up?\nFor a cleaner comparison, I kept the 191 countries with data in both 2000 and 2023.\nI ranked them by GDP per capita in 2000 and took the poorest 47 and the richest 47. The groups stay fixed, even if a country’s income changed later.\n\n\n\nLife expectancy comparison between poorer and richer countries.\n\n\nFigure 2. Average life expectancy in the poorest and richest quarters of countries, classified by GDP per capita in 2000.\nIn 2000, average life expectancy was 55.76 years in the poorer group and 77.13 years in the richer group, a gap of 21.37 years.\nBy 2023, those averages had risen to 65.55 and 81.59 years.\nThe poorer group gained 9.79 years and the richer group gained 4.46 years. So the gap shrank from 21.37 to 16.04 years, a drop of 5.33 years.\nPoorer countries did catch up somewhat, but a big gap is still there.\nThese are simple averages across countries. Each country counts the same, regardless of population."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#not-every-country-followed-the-same-pattern",
+    "href": "blog/posts/post7/index.html#not-every-country-followed-the-same-pattern",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Not every country followed the same pattern",
+    "text": "Not every country followed the same pattern\nThe averages hide quite a bit of variation.\n\n\n\nChanges in life expectancy across countries by GDP per capita in 2000.\n\n\nFigure 3. Life expectancy changes from 2000 to 2023 across 191 countries, plotted against their initial GDP per capita.\nSome countries experienced much larger improvements than others.\nFor example, Malawi gained 21.18 years of life expectancy, rising from 46.17 to 67.35 years. Rwanda gained almost 20 years.\nBut not everyone improved. Life expectancy in the West Bank and Gaza fell by 5.13 years over the same period.\nThe scatterplot shows why looking only at group averages can be misleading. Countries that started with similar income levels sometimes ended up with very different changes in life expectancy."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#income-and-life-expectancy",
+    "href": "blog/posts/post7/index.html#income-and-life-expectancy",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Income and life expectancy",
+    "text": "Income and life expectancy\nThe chart below puts GDP per capita on the horizontal axis and life expectancy on the vertical axis. Each bubble is a country. Its size shows population and its color shows the region.\n\n\nFigure 1. GDP per capita and life expectancy across countries. Use the slider to switch between selected years from 2000 to 2023.\nHover over a bubble to see the country’s name, income, life expectancy, and population. The year slider shows how the picture shifts over time, and clicking the legend lets you focus on one region.\nGDP is on a log scale because incomes differ so much across countries.\nWith one interactive chart, you can follow individual countries over time without making a separate graph for every year. Overall, richer countries tend to live longer, but countries with similar incomes can still end up in very different places."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#not-every-country-followed-the-pattern",
+    "href": "blog/posts/post7/index.html#not-every-country-followed-the-pattern",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Not every country followed the pattern",
+    "text": "Not every country followed the pattern\nThe averages hide a lot of variation.\n\n\n\nChanges in life expectancy across countries by GDP per capita in 2000.\n\n\nFigure 3. Life expectancy changes from 2000 to 2023 across 191 countries, plotted against their initial GDP per capita.\nSome countries improved far more than others. Malawi gained 21.18 years, going from 46.17 to 67.35. Rwanda gained almost 20 years.\nNot every country moved forward, though. Life expectancy in the West Bank and Gaza fell by 5.13 years over the same period.\nThe scatterplot shows why group averages only tell part of the story. Countries that started at similar income levels sometimes saw very different changes."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#would-61-heads-make-you-doubt-a-coin",
+    "href": "blog/posts/post1/Untitled.html#would-61-heads-make-you-doubt-a-coin",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "",
+    "text": "Suppose I flip a coin 100 times and get 61 heads. Would that convince you the coin is unfair?\nAt first, 61 sounds a little high. But even a fair coin won’t produce exactly 50 heads every time. Sometimes we get more, sometimes less. The real question is whether 61 heads is unusual enough to make us doubt that the coin is fair.\nThis is the question I wanted to explore using a p-value. We often see p-values in economics papers and regression results, usually followed by a statement about whether something is statistically significant. But what does that number actually tell us?\nInstead of starting with a complicated regression, I decided to use a simple example where we can calculate the probability directly."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#what-does-the-p-value-tell-us",
+    "href": "blog/posts/post1/Untitled.html#what-does-the-p-value-tell-us",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "What Does the p-Value Tell Us?",
+    "text": "What Does the p-Value Tell Us?\nLet’s start by assuming the coin is fair. This is our null hypothesis:\n\\[\nH_0: p = 0.5\n\\]\nHere, \\(p\\) is the probability of getting heads. We want to test this against the possibility that the coin is not fair.\nIf the coin really is fair and we flip it 100 times independently, the number of heads follows a binomial distribution. Getting around 50 heads is most likely, but other outcomes are possible.\nWe observed 61 heads. Since we’re interested in whether the coin is unfair in either direction, we also need to consider outcomes with unusually few heads.\nThe two-sided p-value is the probability of observing 61 or more heads, or 39 or fewer heads, assuming the coin is fair:\n\\[\nP(X \\leq 39 \\text{ or } X \\geq 61 \\mid H_0)\n\\]\nFor 100 flips, this probability is approximately 0.0352, or 3.52%.\nIn other words, if the coin is fair, there is about a 3.52% chance of getting a result at least this extreme.\nThat is different from saying there is a 3.52% chance that the coin is fair. The calculation assumes the null hypothesis is true. It doesn’t calculate the probability that the hypothesis itself is true.\nI used R to visualize the distribution and see where that probability comes from.\n\n\n\n\n\nThe distribution of heads in 100 independent flips of a fair coin. Red bars show the outcomes counted in the two-sided p-value.\n\n\n\n\nThe blue bars represent more typical outcomes under the fair-coin assumption. The red bars represent outcomes in the two tails of the distribution that count toward our p-value.\nMost of the probability is concentrated near 50 heads. The farther we move away from 50, the less likely an individual outcome becomes.\nThe important part is that the red bars represent probabilities calculated under the assumption that the coin is fair, not probabilities that the coin is unfair."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#what-happens-at-the-5-threshold",
+    "href": "blog/posts/post1/Untitled.html#what-happens-at-the-5-threshold",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "What Happens at the 5% Threshold?",
+    "text": "What Happens at the 5% Threshold?\nIn many statistics courses, we learn that a p-value below 0.05 is considered statistically significant.\nOur result, 0.0352, falls below that threshold. Under the usual 5% significance rule, we would reject the null hypothesis that the coin is fair.\nBut consider what happens if we observe 60 heads instead of 61.\nThe two-sided p-value becomes approximately 0.0569, which is just above 0.05.\nOne additional head changes whether the result crosses the conventional significance threshold. But it would be strange to say that 60 heads gives us no useful evidence while 61 heads suddenly proves the coin is unfair.\nThis is why I don’t think the 0.05 threshold should be treated as a dividing line between true and false findings.\nStatistical significance is also different from practical importance. In this example, the observed share of heads is 61%. Whether that difference is important depends on why we’re testing the coin in the first place.\nThe American Statistical Association’s statement on p-values makes a similar point: scientific conclusions shouldn’t depend only on whether a p-value crosses a particular threshold."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#what-i-took-away",
+    "href": "blog/posts/post1/Untitled.html#what-i-took-away",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "What I took away",
+    "text": "What I took away\nBack to the opening question. A p-value of 0.035 means: if the null hypothesis were true, data at least this extreme would show up about 3.5% of the time. It’s a statement about the data under an assumption, not about whether the assumption is true.\nWhen I read a regression table now, I try to look at the size of the estimate and its standard error along with the p-value, instead of just checking for stars."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#data-and-code",
+    "href": "blog/posts/post1/Untitled.html#data-and-code",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "Data and Code",
+    "text": "Data and Code\nThis post uses a hypothetical experiment of 100 independent coin flips. No external dataset is needed.\nThe figure is generated using base R and the binomial distribution function dbinom(). The two-sided p-value can also be verified with:\n\nbinom.test(\n  x = 61,\n  n = 100,\n  p = 0.5,\n  alternative = \"two.sided\"\n)$p.value\n\n[1] 0.0352002\n\n\nThe R code generates the figure at:\nimages/blog1_pvalue_distribution.png\n\nReference\n\nAmerican Statistical Association — Statement on Statistical Significance and P-Values"
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#can-61-heads-tell-us-a-coin-is-unfair",
+    "href": "blog/posts/post1/Untitled.html#can-61-heads-tell-us-a-coin-is-unfair",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "",
+    "text": "Suppose I flip a coin 100 times and get 61 heads. Should I conclude that the coin is unfair?\nGetting 61 heads seems a little suspicious, but even a fair coin won’t land on heads exactly 50 times in every 100 flips. Random variation means we should expect different results each time.\nThe question is whether 61 heads is unusual enough to make us doubt that the coin is fair.\nThis is what I wanted to explore with p-values. I’ve seen p-values in regression tables throughout my economics courses, usually accompanied by significance stars. But I wanted to understand what those numbers actually say about the evidence, rather than just checking whether they fall below 0.05."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#what-are-we-actually-testing",
+    "href": "blog/posts/post1/Untitled.html#what-are-we-actually-testing",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "What Are We Actually Testing?",
+    "text": "What Are We Actually Testing?\nWe begin with the null hypothesis that the coin is fair:\n\\[\nH_0: \\Pr(\\text{heads}) = 0.5\n\\]\nThe alternative is that the probability of heads is different from 0.5.\nIf the coin is fair and each flip is independent, the number of heads follows a binomial distribution. Outcomes near 50 are more likely, while outcomes farther from 50 are less likely.\nWe observed 61 heads. Because we are testing whether the coin is unfair in either direction, we consider both unusually high and unusually low counts.\nFor this experiment, the two-sided p-value is:\n\\[\nP(X \\leq 39 \\text{ or } X \\geq 61 \\mid H_0)\n\\approx 0.0352\n\\]\nIn other words, if the coin is fair, there is about a 3.52% chance of getting 61 or more heads, or 39 or fewer heads, in 100 flips.\nThis is evidence against the assumption that the coin is fair. But notice the direction of the calculation: we assume the null hypothesis is true and calculate the probability of the data.\nWe are not calculating the probability that the null hypothesis is true after seeing the data."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#understanding-the-picture",
+    "href": "blog/posts/post1/Untitled.html#understanding-the-picture",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "Understanding the Picture",
+    "text": "Understanding the Picture\n\n\n\nA visual explanation of a p-value.\n\n\nFigure 1. A conceptual illustration of a p-value. The shaded right tail represents outcomes at least as extreme as the observed test statistic in a one-sided test.\nThe curve represents a hypothetical sampling distribution when the null hypothesis is true. The vertical line marks an observed test statistic, and the shaded region shows the probability of getting that value or something even more extreme.\nThis figure illustrates a one-sided test using a continuous distribution. Our coin example is slightly different: it uses a discrete binomial distribution and a two-sided test, so we count outcomes in both tails.\nBut the underlying idea is the same. The p-value measures how unusual the data would be under the null hypothesis.\nThe distinction matters because these two statements are not equivalent:\n\nThe probability of observing unusual data if the null hypothesis is true.\nThe probability that the null hypothesis is true given the observed data.\n\nA p-value answers the first question, not the second."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#why-does-the-0.05-threshold-matter-so-much",
+    "href": "blog/posts/post1/Untitled.html#why-does-the-0.05-threshold-matter-so-much",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "Why Does the 0.05 Threshold Matter So Much?",
+    "text": "Why Does the 0.05 Threshold Matter So Much?\nIn many statistical analyses, a p-value below 0.05 is called statistically significant.\nOur result of 0.0352 would meet that convention. At a 5% significance level, we would reject the hypothesis that the coin is fair.\nBut what if we had observed 60 heads instead of 61?\nUsing the same exact binomial test gives:\n\n\n\nHeads out of 100\nTwo-sided p-value\nSignificant at 5%?\n\n\n\n\n60\n0.0569\nNo\n\n\n61\n0.0352\nYes\n\n\n\nOnly one additional head changes the classification.\nThat doesn’t mean the two experiments provide completely different levels of evidence. The results are quite similar, even though one crosses the conventional threshold and the other doesn’t.\nThis is why I think p-values are more useful when interpreted as evidence rather than as a simple pass-or-fail rule.\nThere is also a difference between statistical significance and practical importance. Even if we have evidence that a coin is unfair, we still need to ask how unfair it might be and whether that difference matters for our purpose.\nThe same issue appears in economics. A policy effect can be statistically significant but economically small. Meanwhile, an estimate that fails to reach significance may still be worth investigating, particularly when the sample is small or the estimate is imprecise.\nThe American Statistical Association’s statement on p-values emphasizes that scientific conclusions should not depend entirely on whether a p-value crosses a particular threshold."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#data-code-and-reference",
+    "href": "blog/posts/post1/Untitled.html#data-code-and-reference",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "Data, Code, and Reference",
+    "text": "Data, Code, and Reference\nThis post uses a hypothetical experiment, so no outside data is needed. The figure is made in base R with dbinom(). Both p-values in the table can be checked with an exact binomial test:\n\n# Two-sided p-values for 60 and 61 heads out of 100 flips\nbinom.test(60, 100, p = 0.5)$p.value\n\n[1] 0.05688793\n\nbinom.test(61, 100, p = 0.5)$p.value\n\n[1] 0.0352002\n\n\nReferences:\n\nFisher, R. A. (1925). Statistical Methods for Research Workers. Oliver and Boyd.\nWasserstein, R. L., & Lazar, N. A. (2016). The ASA Statement on p-Values: Context, Process, and Purpose. The American Statistician."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#the-question",
+    "href": "blog/posts/post1/Untitled.html#the-question",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "",
+    "text": "Research papers often report results like “p = 0.035,” and anything below 0.05 is usually called “statistically significant.” It’s tempting to read p = 0.035 as “there’s only a 3.5% chance this result is a fluke,” or “a 3.5% chance the null hypothesis is true.”\nThat reading is backwards. The p-value is the chance of seeing data this extreme if we assume the null hypothesis is true. It never gives the chance that the hypothesis itself is true. The two sound almost the same, which is exactly why the p-value is easy to misread.\nI see p-values in almost every regression table in my economics courses, and I wasn’t fully clear on this difference myself. In this post I use one simple example, flipping a coin, to show what a p-value measures, why the natural reading flips it around, and where the 0.05 cutoff came from."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#the-coin-example",
+    "href": "blog/posts/post1/Untitled.html#the-coin-example",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "The coin example",
+    "text": "The coin example\nSuppose I flip a coin 100 times and get 61 heads. Is the coin unfair?\nA fair coin won’t give exactly 50 heads every time, so 61 alone doesn’t prove anything. What we need to know is how surprising 61 heads would be if the coin really were fair.\nThat starting assumption is called the null hypothesis. Let \\(p\\) be the probability that one flip lands heads. The null hypothesis says the coin is fair:\n\\[H_0: p = 0.5\\]\nThe alternative is that \\(p\\) is not 0.5, meaning the coin could be biased toward either heads or tails.\nIf the coin is fair and the flips are independent, the number of heads in 100 flips follows a binomial distribution. Results near 50 are the most likely, and results get less likely the farther they are from 50."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#calculating-the-p-value",
+    "href": "blog/posts/post1/Untitled.html#calculating-the-p-value",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "Calculating the p-value",
+    "text": "Calculating the p-value\nThe p-value asks: if the coin were fair, how often would we see a result at least as far from 50 as the one we got?\nWe got 61, which is 11 above 50. Since an unfair coin could lean toward tails just as easily as heads, a result 11 below 50 would be just as suspicious. So we count both sides: 61 or more heads, or 39 or fewer.\nWriting \\(X\\) for the number of heads in 100 flips:\n\\[P(X \\leq 39 \\text{ or } X \\geq 61 \\text{, assuming the coin is fair}) \\approx 0.035\\]\nSo the p-value is about 0.035. In words: if the coin is fair, a result at least this far from 50 would happen about 3.5% of the time.\nThe figure shows where that number comes from.\n\n\n\n\n\nThe chance of each number of heads in 100 flips of a fair coin. The p-value is the total height of the red bars.\n\n\n\n\nEach bar is the chance of getting exactly that many heads with a fair coin. The blue bars are ordinary results. The red bars are the results at least as far from 50 as ours, on either side. Add up the red bars and you get 0.035."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#what-about-the-0.05-cutoff",
+    "href": "blog/posts/post1/Untitled.html#what-about-the-0.05-cutoff",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "What about the 0.05 cutoff?",
+    "text": "What about the 0.05 cutoff?\nAt the usual 5% level, 0.0352 is “significant,” so we would reject the idea that the coin is fair.\nBut here is what happens with just one fewer head, using the same exact test:\n\n\n\nHeads out of 100\nTwo-sided p-value\nSignificant at 5%?\n\n\n\n\n60\n0.0569\nNo\n\n\n61\n0.0352\nYes\n\n\n\nThe two results give very similar evidence, but only one of them passes the cutoff. To me this suggests reading a p-value as a measure of how strong the evidence is, rather than as a simple pass or fail.\nA small p-value also doesn’t tell us how big the effect is. Even if we’re fairly sure the coin is unfair, we’d still want to know how unfair, and whether that matters for what we’re using it for. In economics this is the difference between an effect being statistically significant and being large enough to matter for policy.\nThe American Statistical Association’s statement on p-values makes a similar point: conclusions shouldn’t rest only on whether a p-value is above or below a cutoff."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#why-it-feels-backwards",
+    "href": "blog/posts/post1/Untitled.html#why-it-feels-backwards",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "Why it feels backwards",
+    "text": "Why it feels backwards\nNow back to the confusion from the opening.\nAfter seeing 61 heads, the question I naturally want answered is: given what I saw, how likely is it that the coin is fair?\nBut the p-value we just calculated answers a different question: if the coin is fair, how likely is what I saw?\nEvery step of the calculation started by assuming the coin was fair. So the 0.035 can’t tell us whether that assumption is right. It does not mean there’s a 3.5% chance the coin is fair.\nAn everyday example makes the difference clearer. If it’s raining, the sidewalk is almost certainly wet. But if the sidewalk is wet, that doesn’t mean it’s almost certainly raining. A sprinkler might have been on. “How likely is a wet sidewalk, given rain” and “how likely is rain, given a wet sidewalk” are two different numbers.\nTo get the chance that the coin is fair, we’d need something the p-value never uses: how likely the coin was to be unfair before we flipped it. If the coin came out of my own pocket, I’d still guess it’s probably fair, even after 61 heads. If I bought it at a magic shop, I’d be much more suspicious. The p-value is 0.035 either way."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#where-did-0.05-come-from",
+    "href": "blog/posts/post1/Untitled.html#where-did-0.05-come-from",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "Where did 0.05 come from?",
+    "text": "Where did 0.05 come from?\nThe 0.05 cutoff goes back to the statistician Ronald Fisher. In his 1925 book Statistical Methods for Research Workers, he described 1 in 20 as a convenient point for judging whether a result deserved attention. For a bell-shaped distribution, a 1-in-20 chance corresponds to a result about 2 standard deviations from the center, where a standard deviation is the typical distance of a result from the average.\nThat gives a nice way to see the cutoff in our coin example. For 100 flips of a fair coin, the standard deviation of the number of heads is\n\\[\\sqrt{100 \\times 0.5 \\times 0.5} = 5\\]\nSo a typical result lands about 5 heads away from 50. Two standard deviations is 10 heads, which puts the edge right around 40 and 60. Our 61 is just past that edge. That also explains what happens if we get one fewer head:\n\n\n\nHeads out of 100\nDistance from 50\np-value\nBelow 0.05?\n\n\n\n\n60\n10\n0.057\nNo\n\n\n61\n11\n0.035\nYes\n\n\n\nOne extra head moves the result from one side of the cutoff to the other, even though 60 and 61 heads are almost equally surprising.\nFisher himself didn’t treat 0.05 as a fixed rule. In later writing, he said the level should depend on the situation. The idea of a strict yes-or-no cutoff came more from Jerzy Neyman and Egon Pearson, who in 1933 proposed choosing a significance level before collecting data and then either rejecting the null hypothesis or not. Fisher and Neyman disagreed sharply about this, but the version taught in most classes today mixes their two approaches: Fisher’s p-value, combined with Neyman and Pearson’s fixed cutoff."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#a-coin-that-might-be-unfair",
+    "href": "blog/posts/post1/Untitled.html#a-coin-that-might-be-unfair",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "A coin that might be unfair",
+    "text": "A coin that might be unfair\nSuppose I flip a coin 100 times and get 61 heads. Is the coin unfair?\nA fair coin won’t give exactly 50 heads every time. Sometimes you get 47, sometimes 54. So 61 alone doesn’t settle anything. What we want to know is how surprising 61 heads would be if the coin really were fair.\nThat starting assumption, “the coin is fair,” is called the null hypothesis. If we let \\(p\\) stand for the chance that a single flip lands heads, the null hypothesis is\n\\[H_0: p = 0.5\\]\nwhere \\(H_0\\) is just the standard label for the null hypothesis.\nIf the coin is fair, we can work out exactly how likely every possible result is, from 0 heads to 100. Results near 50 are the most common, and results get rarer the farther they are from 50."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#significant-is-not-the-same-as-large",
+    "href": "blog/posts/post1/Untitled.html#significant-is-not-the-same-as-large",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "Significant is not the same as large",
+    "text": "Significant is not the same as large\nA small p-value says a result would be unusual if the null hypothesis were true. It says nothing about how big the effect is. A coin that lands heads 51% of the time is technically unfair, and with enough flips the p-value would be tiny, but for most purposes that coin is fine.\nThe same thing comes up in economics. A policy can have a statistically significant effect that is too small to matter, and an estimate that misses the cutoff might still be large and worth a closer look, especially with a small sample. In 2016, the American Statistical Association published a statement making this point: conclusions shouldn’t rest only on whether a p-value is above or below a cutoff."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#back-to-the-question",
+    "href": "blog/posts/post1/Untitled.html#back-to-the-question",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "Back to the question",
+    "text": "Back to the question\nSo what does “p = 0.035” mean? It means: if the null hypothesis were true, a result at least this extreme would show up about 3.5% of the time.\nIt’s a statement about how surprising the data are under one assumption, not about whether that assumption is true. And the 0.05 line it gets compared to started out as a rule of thumb.\nNow when I read a regression table, I look at the size of the estimate and how uncertain it is, not just whether it has stars next to it."
+  },
+  {
+    "objectID": "blog/posts/post1/Untitled.html#data-code-and-references",
+    "href": "blog/posts/post1/Untitled.html#data-code-and-references",
+    "title": "What Does a p-Value Really Mean?",
+    "section": "Data, Code, and References",
+    "text": "Data, Code, and References\nThis post uses a hypothetical experiment, so no outside data is needed. The figure is made in base R with dbinom(), which gives the chance of each number of heads. Both p-values in the table can be checked with R’s exact binomial test:\n\n# Two-sided p-values for 60 and 61 heads out of 100 flips\nbinom.test(60, 100, p = 0.5)$p.value\n\n[1] 0.05688793\n\nbinom.test(61, 100, p = 0.5)$p.value\n\n[1] 0.0352002\n\n\nReferences:\n\nFisher, R. A. (1925). Statistical Methods for Research Workers. Oliver and Boyd.\nFisher, R. A. (1956). Statistical Methods and Scientific Inference. Oliver and Boyd.\nNeyman, J., & Pearson, E. S. (1933). On the Problem of the Most Efficient Tests of Statistical Hypotheses. Philosophical Transactions of the Royal Society of London, Series A, 231, 289–337.\nWasserstein, R. L., & Lazar, N. A. (2016). The ASA Statement on p-Values: Context, Process, and Purpose. The American Statistician, 70(2), 129–133."
   }
 ]
