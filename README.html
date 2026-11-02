@@ -175,7 +175,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td>Blog Post 8</td>
-<td><em>To be added</em></td>
+<td><strong>Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?</strong></td>
 </tr>
 <tr class="odd">
 <td>Blog Post 9</td>
@@ -204,6 +204,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 │       ├── post5/
 │       ├── post6/
 │       ├── post7/
+│       ├── post8/
 │       ├── ...
 │       └── post11/
 │
@@ -588,27 +589,139 @@ images/blog7_country_gains.png</code></pre>
 </section>
 <section id="blog-post-8" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-8">Blog Post 8</h2>
-<section id="topic" class="level3">
-<h3 class="anchored" data-anchor-id="topic">Topic</h3>
-<p><em>To be added.</em></p>
+<section id="does-a-95-confidence-interval-really-contain-the-truth-95-of-the-time" class="level3">
+<h3 class="anchored" data-anchor-id="does-a-95-confidence-interval-really-contain-the-truth-95-of-the-time">Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?</h3>
+<p>Blog Post 8 uses Python simulations to examine how bootstrap confidence intervals behave across repeated samples and how hypothesis testing works under the null hypothesis.</p>
+<p>The post first constructs a 95% bootstrap confidence interval from one sample, then repeats the entire experiment to measure its coverage rate. A separate simulation shows the distribution of z-statistics under the null hypothesis, the rejection regions, and how to calculate a two-sided p-value.</p>
 </section>
 <section id="data-6" class="level3">
 <h3 class="anchored" data-anchor-id="data-6">Data</h3>
-<p><em>To be added.</em></p>
+<p>This post uses simulated data rather than an external dataset.</p>
+<p>Weekly working hours are generated from a normal distribution with the following parameters:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Population mean</td>
+<td>40 hours</td>
+</tr>
+<tr class="even">
+<td>Population standard deviation</td>
+<td>8 hours</td>
+</tr>
+<tr class="odd">
+<td>Sample size</td>
+<td>150</td>
+</tr>
+<tr class="even">
+<td>Bootstrap resamples per sample</td>
+<td>1,000</td>
+</tr>
+<tr class="odd">
+<td>Coverage experiments</td>
+<td>1,000</td>
+</tr>
+<tr class="even">
+<td>Null hypothesis simulations</td>
+<td>20,000</td>
+</tr>
+<tr class="odd">
+<td>Confidence level</td>
+<td>95%</td>
+</tr>
+<tr class="even">
+<td>Random seed</td>
+<td>2026</td>
+</tr>
+</tbody>
+</table>
+<p>For the hypothesis-testing example, a separate sample is generated using a population mean of 41.2 hours. The null hypothesis is that the population mean equals 40 hours.</p>
+<p>The simulation results were:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Initial sample mean</td>
+<td>40.527</td>
+</tr>
+<tr class="even">
+<td>Bootstrap 95% confidence interval</td>
+<td>[39.205, 41.857]</td>
+</tr>
+<tr class="odd">
+<td>Confidence interval coverage rate</td>
+<td>94.50%</td>
+</tr>
+<tr class="even">
+<td>Intervals containing the true mean</td>
+<td>945 out of 1,000</td>
+</tr>
+<tr class="odd">
+<td>Rejection rate under the null hypothesis</td>
+<td>4.77%</td>
+</tr>
+<tr class="even">
+<td>Observed z-statistic</td>
+<td>2.152</td>
+</tr>
+<tr class="odd">
+<td>Simulated two-sided p-value</td>
+<td>0.0300</td>
+</tr>
+</tbody>
+</table>
+<p>The coverage rate was close to the intended 95%, and the simulated rejection rate under the true null hypothesis was close to the 5% significance level.</p>
 </section>
 <section id="replication-6" class="level3">
 <h3 class="anchored" data-anchor-id="replication-6">Replication</h3>
-<p>Analysis script:</p>
-<pre class="text"><code>R/blog_post8_analysis.R</code></pre>
-<p>Quarto source:</p>
+<p>The main analysis script is:</p>
+<pre class="text"><code>python/blog_post8_simulation.py</code></pre>
+<p>The analysis uses Python and the <code>numpy</code>, <code>pandas</code>, and <code>matplotlib</code> packages.</p>
+<p>Install the required packages:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> <span class="at">-m</span> pip install numpy pandas matplotlib</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>From the repository root, run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="ex">py</span> python/blog_post8_simulation.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The script:</p>
+<ol type="1">
+<li>Generates a sample of 150 simulated observations and constructs a percentile bootstrap confidence interval using 1,000 resamples.</li>
+<li>Repeats the sampling and bootstrap procedure 1,000 times to estimate confidence interval coverage.</li>
+<li>Simulates 20,000 z-statistics under the null hypothesis and calculates the rejection rate and a two-sided Monte Carlo p-value.</li>
+<li>Saves the results and generates the three figures used in the blog post.</li>
+</ol>
+<p>A fixed random seed is used so the results can be reproduced.</p>
+<p>Derived simulation results:</p>
+<pre class="text"><code>data/derived/blog8_bootstrap_means.csv
+data/derived/blog8_coverage_intervals.csv
+data/derived/blog8_simulation_summary.csv</code></pre>
+<p>Figures:</p>
+<pre class="text"><code>images/blog8_bootstrap_distribution.png
+images/blog8_confidence_interval_coverage.png
+images/blog8_null_hypothesis_test.png</code></pre>
+<p>The first figure shows the bootstrap distribution and the 95% percentile interval.</p>
+<p>The second displays the first 80 confidence intervals from the coverage simulation and reports the coverage rate across all 1,000 experiments.</p>
+<p>The third shows the simulated null distribution, the 5% rejection regions, and the tails used to calculate the observed p-value.</p>
+<p>No external dataset or API key is required.</p>
+</section>
+<section id="quarto-source-7" class="level3">
+<h3 class="anchored" data-anchor-id="quarto-source-7">Quarto Source</h3>
 <pre class="text"><code>blog/posts/post8/</code></pre>
 <hr>
 </section>
 </section>
 <section id="blog-post-9" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-9">Blog Post 9</h2>
-<section id="topic-1" class="level3">
-<h3 class="anchored" data-anchor-id="topic-1">Topic</h3>
+<section id="topic" class="level3">
+<h3 class="anchored" data-anchor-id="topic">Topic</h3>
 <p><em>To be added.</em></p>
 </section>
 <section id="data-7" class="level3">
@@ -626,8 +739,8 @@ images/blog7_country_gains.png</code></pre>
 </section>
 <section id="blog-post-10" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-10">Blog Post 10</h2>
-<section id="topic-2" class="level3">
-<h3 class="anchored" data-anchor-id="topic-2">Topic</h3>
+<section id="topic-1" class="level3">
+<h3 class="anchored" data-anchor-id="topic-1">Topic</h3>
 <p><em>To be added.</em></p>
 </section>
 <section id="data-8" class="level3">
@@ -645,8 +758,8 @@ images/blog7_country_gains.png</code></pre>
 </section>
 <section id="blog-post-11" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-11">Blog Post 11</h2>
-<section id="topic-3" class="level3">
-<h3 class="anchored" data-anchor-id="topic-3">Topic</h3>
+<section id="topic-2" class="level3">
+<h3 class="anchored" data-anchor-id="topic-2">Topic</h3>
 <p><em>To be added.</em></p>
 </section>
 <section id="data-9" class="level3">

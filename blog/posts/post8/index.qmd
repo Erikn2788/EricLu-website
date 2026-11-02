@@ -1,0 +1,67 @@
+---
+title: "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?"
+description: "Using Python simulations to understand bootstrap confidence intervals and hypothesis testing."
+date: 2026-11-02
+categories: [Python, Statistics, Simulation]
+image: ../../../images/blog8_confidence_interval_coverage.png
+---
+
+## Why I wanted to test this
+
+When I see a 95% confidence interval in an economics paper, my first instinct is to read it as "there's a 95% chance the true value is in here." That's not what the frequentist definition says. The 95% describes the method: if we repeated the sampling many times, about 95% of the intervals would contain the true value.
+
+I wanted to watch this happen instead of memorizing it, so I ran a few simulations in Python.
+
+## One bootstrap interval
+
+I simulated weekly working hours from a normal distribution with a mean of 40 and a standard deviation of 8. Since I chose the population, I know the true mean is exactly 40, so I can check whether an interval catches it.
+
+I drew one sample of 150 observations. Its mean was **40.527 hours**. Then I bootstrapped it: I drew 150 observations with replacement from that sample, took the mean, and repeated this 1,000 times.
+
+![Bootstrap distribution of sample means.](../../../images/blog8_bootstrap_distribution.png){width="100%"}
+
+*Figure 1. Means from 1,000 bootstrap resamples. Dashed lines mark the 95% interval; the green line is the true mean.*
+
+The 2.5th and 97.5th percentiles of these means give a **95% confidence interval of [39.205, 41.857]**. It contains 40, but one interval getting it right doesn't show the method works 95% of the time.
+
+## Does the 95% hold up?
+
+So I repeated the whole process 1,000 times. Each round used a fresh sample of 150, its own 1,000 bootstrap resamples, and a new interval. Then I checked whether that interval contained 40.
+
+![Coverage of bootstrap confidence intervals across repeated experiments.](../../../images/blog8_confidence_interval_coverage.png){width="100%"}
+
+*Figure 2. The first 80 intervals. Green ones contain the true mean; red ones miss it. The coverage rate uses all 1,000.*
+
+**945 of the 1,000 intervals contained the true mean and 55 missed it**, a coverage rate of **94.5%**.
+
+Every sample came from the same population, yet every interval was different. Some sat high, some low, and a few missed 40 entirely. That's what the 95% is about. The true mean never moves; the intervals do. The 95% is how often the method catches it across repeated samples. Any single interval either contains 40 or it doesn't.
+
+Getting 94.5% instead of exactly 95% is normal. Some of that is random variation, and the bootstrap doesn't guarantee exact coverage anyway.
+
+## The same idea behind p-values
+
+Repeated sampling also explains p-values. Using $\mu$ for the population mean, I tested whether average weekly hours equal 40:
+
+$$H_0: \mu = 40$$
+
+To keep it simple, I treated the standard deviation of 8 as known and used a two-sided z-test. I simulated 20,000 samples from a population where this null hypothesis is true and computed a z-statistic for each.
+
+![Simulated null distribution with rejection regions and p-value tails.](../../../images/blog8_null_hypothesis_test.png){width="100%"}
+
+*Figure 3. Simulated z-statistics under the null hypothesis. The rejection regions are beyond ±1.96, while the darker tails show outcomes at least as extreme as the observed z-statistic.*
+
+At the 5% level, we reject when z is below −1.96 or above 1.96. That happened in **4.77%** of the simulated samples. Every one of those rejections is a Type I error, since the null was true every time. A 5% test is built to make that mistake about 5% of the time.
+
+Then I drew one sample from a population whose real mean was 41.2. Its mean was **41.405 hours**, giving a z-statistic of **2.152** and a simulated two-sided p-value of **0.0300**, so I rejected the null.
+
+That 0.03 means a result at least this extreme would show up about 3% of the time if the true mean were 40. It isn't the probability that the true mean is 40.
+
+## Limitations and takeaways
+
+Everything here is simulated normal data. Real working hours could be skewed, and in practice we almost never know the population standard deviation, so the z-test is a simplification.
+
+What stuck with me is that confidence intervals and p-values are both statements about repeating the process, not about the one sample in front of you. A single interval can miss, and a true null can get rejected. The simulations made it easy to see how often each happens.
+
+## Data and Code
+
+This post uses simulated data, so no outside dataset is needed. The analysis uses Python, NumPy, Pandas, and Matplotlib, and the full simulation is in `python/blog_post8_simulation.py`. Running it reproduces all three figures and saves the results in `data/derived/`, with a fixed random seed for reproducibility.

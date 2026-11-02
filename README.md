@@ -16,7 +16,7 @@ The website is built with Quarto and published through GitHub Pages.
 | Blog Post 5 | **Where Is Poverty Concentrated in Pennsylvania?** |
 | Blog Post 6 | **Matching Generations with SQL: How Much Does Income Persist Across Generations?** |
 | Blog Post 7 | **Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?** |
-| Blog Post 8 | *To be added* |
+| Blog Post 8 | **Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?** |
 | Blog Post 9 | *To be added* |
 | Blog Post 10 | *To be added* |
 | Blog Post 11 | *To be added* |
@@ -34,6 +34,7 @@ The website is built with Quarto and published through GitHub Pages.
 │       ├── post5/
 │       ├── post6/
 │       ├── post7/
+│       ├── post8/
 │       ├── ...
 │       └── post11/
 │
@@ -586,23 +587,101 @@ blog/posts/post7/
 
 ## Blog Post 8
 
-### Topic
+### Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?
 
-*To be added.*
+Blog Post 8 uses Python simulations to examine how bootstrap confidence intervals behave across repeated samples and how hypothesis testing works under the null hypothesis.
+
+The post first constructs a 95% bootstrap confidence interval from one sample, then repeats the entire experiment to measure its coverage rate. A separate simulation shows the distribution of z-statistics under the null hypothesis, the rejection regions, and how to calculate a two-sided p-value.
 
 ### Data
 
-*To be added.*
+This post uses simulated data rather than an external dataset.
+
+Weekly working hours are generated from a normal distribution with the following parameters:
+
+| Parameter | Value |
+|---|---|
+| Population mean | 40 hours |
+| Population standard deviation | 8 hours |
+| Sample size | 150 |
+| Bootstrap resamples per sample | 1,000 |
+| Coverage experiments | 1,000 |
+| Null hypothesis simulations | 20,000 |
+| Confidence level | 95% |
+| Random seed | 2026 |
+
+For the hypothesis-testing example, a separate sample is generated using a population mean of 41.2 hours. The null hypothesis is that the population mean equals 40 hours.
+
+The simulation results were:
+
+| Measure | Result |
+|---|---|
+| Initial sample mean | 40.527 |
+| Bootstrap 95% confidence interval | [39.205, 41.857] |
+| Confidence interval coverage rate | 94.50% |
+| Intervals containing the true mean | 945 out of 1,000 |
+| Rejection rate under the null hypothesis | 4.77% |
+| Observed z-statistic | 2.152 |
+| Simulated two-sided p-value | 0.0300 |
+
+The coverage rate was close to the intended 95%, and the simulated rejection rate under the true null hypothesis was close to the 5% significance level.
 
 ### Replication
 
-Analysis script:
+The main analysis script is:
 
 ```text
-R/blog_post8_analysis.R
+python/blog_post8_simulation.py
 ```
 
-Quarto source:
+The analysis uses Python and the `numpy`, `pandas`, and `matplotlib` packages.
+
+Install the required packages:
+
+```bash
+py -m pip install numpy pandas matplotlib
+```
+
+From the repository root, run:
+
+```bash
+py python/blog_post8_simulation.py
+```
+
+The script:
+
+1. Generates a sample of 150 simulated observations and constructs a percentile bootstrap confidence interval using 1,000 resamples.
+2. Repeats the sampling and bootstrap procedure 1,000 times to estimate confidence interval coverage.
+3. Simulates 20,000 z-statistics under the null hypothesis and calculates the rejection rate and a two-sided Monte Carlo p-value.
+4. Saves the results and generates the three figures used in the blog post.
+
+A fixed random seed is used so the results can be reproduced.
+
+Derived simulation results:
+
+```text
+data/derived/blog8_bootstrap_means.csv
+data/derived/blog8_coverage_intervals.csv
+data/derived/blog8_simulation_summary.csv
+```
+
+Figures:
+
+```text
+images/blog8_bootstrap_distribution.png
+images/blog8_confidence_interval_coverage.png
+images/blog8_null_hypothesis_test.png
+```
+
+The first figure shows the bootstrap distribution and the 95% percentile interval.
+
+The second displays the first 80 confidence intervals from the coverage simulation and reports the coverage rate across all 1,000 experiments.
+
+The third shows the simulated null distribution, the 5% rejection regions, and the tails used to calculate the observed p-value.
+
+No external dataset or API key is required.
+
+### Quarto Source
 
 ```text
 blog/posts/post8/

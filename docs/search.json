@@ -130,7 +130,7 @@
     "href": "blog/index.html",
     "title": "Blog",
     "section": "",
-    "text": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?\n\n\nExploring income and life expectancy using World Bank data and Plotly.\n\n\n\n\n\nOct 26, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nMatching Generations with SQL: How Much Does Income Persist Across Generations?\n\n\nUsing Python and SQL to study intergenerational earnings mobility with NLSY data.\n\n\n\n\n\nOct 23, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhere Is Poverty Concentrated in Pennsylvania?\n\n\nExploring county-level poverty rates across Pennsylvania using Census data and Python.\n\n\n\n\n\nOct 19, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Much Has the Federal Minimum Wage Lost in Purchasing Power?\n\n\n\n\n\n\n\n\nOct 5, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Unequal Was the COVID-19 Unemployment Shock Across Education Groups?\n\n\n\n\n\n\n\n\nSep 28, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Skills Show Up Most in Data, AI, and ML Jobs?\n\n\n\n\n\n\n\n\nSep 20, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Does a p-Value Really Mean?\n\n\nUnderstanding p-values through a simple coin-flipping experiment.\n\n\n\n\n\nSep 9, 2026\n\n\n\n\n\nNo matching items"
+    "text": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?\n\n\nUsing Python simulations to understand bootstrap confidence intervals and hypothesis testing.\n\n\n\n\n\nNov 2, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDid Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?\n\n\nExploring income and life expectancy using World Bank data and Plotly.\n\n\n\n\n\nOct 26, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nMatching Generations with SQL: How Much Does Income Persist Across Generations?\n\n\nUsing Python and SQL to study intergenerational earnings mobility with NLSY data.\n\n\n\n\n\nOct 23, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhere Is Poverty Concentrated in Pennsylvania?\n\n\nExploring county-level poverty rates across Pennsylvania using Census data and Python.\n\n\n\n\n\nOct 19, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Much Has the Federal Minimum Wage Lost in Purchasing Power?\n\n\n\n\n\n\n\n\nOct 5, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Unequal Was the COVID-19 Unemployment Shock Across Education Groups?\n\n\n\n\n\n\n\n\nSep 28, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Skills Show Up Most in Data, AI, and ML Jobs?\n\n\n\n\n\n\n\n\nSep 20, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Does a p-Value Really Mean?\n\n\nUnderstanding p-values through a simple coin-flipping experiment.\n\n\n\n\n\nSep 9, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "about.html",
@@ -698,5 +698,68 @@
     "title": "What Does a p-Value Really Mean?",
     "section": "Data, Code, and References",
     "text": "Data, Code, and References\nThis post uses a hypothetical experiment, so no outside data is needed. The figure is made in base R with dbinom(), which gives the chance of each number of heads. Both p-values in the table can be checked with R’s exact binomial test:\n\n# Two-sided p-values for 60 and 61 heads out of 100 flips\nbinom.test(60, 100, p = 0.5)$p.value\n\n[1] 0.05688793\n\nbinom.test(61, 100, p = 0.5)$p.value\n\n[1] 0.0352002\n\n\nReferences:\n\nFisher, R. A. (1925). Statistical Methods for Research Workers. Oliver and Boyd.\nFisher, R. A. (1956). Statistical Methods and Scientific Inference. Oliver and Boyd.\nNeyman, J., & Pearson, E. S. (1933). On the Problem of the Most Efficient Tests of Statistical Hypotheses. Philosophical Transactions of the Royal Society of London, Series A, 231, 289–337.\nWasserstein, R. L., & Lazar, N. A. (2016). The ASA Statement on p-Values: Context, Process, and Purpose. The American Statistician, 70(2), 129–133."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html",
+    "href": "blog/posts/post8/index.html",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "",
+    "text": "When I see a 95% confidence interval in an economics paper, my first instinct is to read it as “there’s a 95% chance the true value is inside this interval.”\nThat’s not quite what the usual frequentist interpretation says. The 95% describes the method: if we repeated the whole sampling process many times, about 95% of the intervals we built would contain the true value.\nI wanted to see this happen instead of just memorizing the definition. So I used Python to simulate a population, build confidence intervals, and count how often they actually contain the true mean. I also ran a similar simulation to look at hypothesis tests and p-values."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#why-i-wanted-to-test-this",
+    "href": "blog/posts/post8/index.html#why-i-wanted-to-test-this",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "",
+    "text": "When I see a 95% confidence interval in an economics paper, my first instinct is to read it as “there’s a 95% chance the true value is inside this interval.”\nThat’s not quite what the usual frequentist interpretation says. The 95% describes the method: if we repeated the whole sampling process many times, about 95% of the intervals we built would contain the true value.\nI wanted to see this happen instead of just memorizing the definition. So I used Python to simulate a population, build confidence intervals, and count how often they actually contain the true mean. I also ran a similar simulation to look at hypothesis tests and p-values."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#starting-with-one-bootstrap-interval",
+    "href": "blog/posts/post8/index.html#starting-with-one-bootstrap-interval",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "Starting with one bootstrap interval",
+    "text": "Starting with one bootstrap interval\nI made up a population of weekly working hours that follows a normal distribution with a mean of 40 hours and a standard deviation of 8 hours.\nSince I built the population myself, I know the true mean is exactly 40. That’s what lets me check whether the intervals get it right.\nI first drew one random sample of 150 people. Its mean was 40.527 hours, a little above the true mean.\nThen I bootstrapped it. I drew 150 observations with replacement from that sample, took the mean, and repeated this 1,000 times.\n\n\n\nBootstrap distribution of sample means.\n\n\nFigure 1. Bootstrap distribution from 1,000 resamples. Dashed lines mark the 95% percentile confidence interval, and the green line shows the true population mean.\nThe bootstrap means spread out around the original sample mean. Taking the 2.5th and 97.5th percentiles gives a 95% confidence interval of [39.205, 41.857].\nThis interval does contain 40. But one interval getting it right doesn’t show that the method works 95% of the time."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#does-the-95-hold-up",
+    "href": "blog/posts/post8/index.html#does-the-95-hold-up",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "Does the 95% hold up?",
+    "text": "Does the 95% hold up?\nTo check, I repeated the whole experiment 1,000 times.\nEach time, I drew a brand-new sample of 150 from the population, ran 1,000 bootstrap resamples on it, and built a new 95% interval. Then I checked whether that interval included 40.\n\n\n\nCoverage of bootstrap confidence intervals across repeated experiments.\n\n\nFigure 2. The first 80 simulated confidence intervals. Green intervals contain the true mean; red intervals miss it. The reported coverage rate uses all 1,000 experiments.\nOut of 1,000 intervals, 945 contained the true mean and 55 missed it, a coverage rate of 94.5%. That’s close to the 95% it’s supposed to be.\nEvery sample came from the same population, but each one produced a different interval. Some sat higher, some lower, and a few missed 40 entirely.\nThis is what the 95% actually refers to. The true mean is fixed at 40. What changes from sample to sample is the interval. The 95% is how often the method catches the true value across many samples. Once a single interval has been calculated, it either contains 40 or it doesn’t."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#what-about-hypothesis-tests",
+    "href": "blog/posts/post8/index.html#what-about-hypothesis-tests",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "What about hypothesis tests?",
+    "text": "What about hypothesis tests?\nThe same repeated-sampling idea is behind p-values.\nSay we want to test whether average weekly working time is 40 hours. Using \\(\\mu\\) for the population mean, the null hypothesis is\n\\[H_0: \\mu = 40\\]\nTo keep things simple, I treated the population standard deviation of 8 hours as known and used a two-sided z-test.\nI simulated 20,000 samples from a population where the null hypothesis is true and calculated a z-statistic for each one.\n\n\n\nSimulated null distribution with rejection regions and p-value tails.\n\n\nFigure 3. Simulated z-statistics under the null hypothesis. The rejection regions are beyond ±1.96, while the p-value uses outcomes at least as extreme as the observed statistic.\nAt the 5% level, we reject the null hypothesis when the z-statistic falls outside −1.96 to 1.96.\nIn my simulation, that happened 4.77% of the time, close to 5%. Every one of those rejections is a mistake, since the null hypothesis was true for all 20,000 samples.\nNext, I drew a separate sample from a population with a mean of 41.2 hours. Its mean was 41.405 hours, which gives a z-statistic of 2.152.\nThe simulated two-sided p-value was 0.0300, so I rejected the null hypothesis at the 5% level.\nThat p-value means a result at least this extreme would show up about 3% of the time if the true mean were 40. It does not mean there’s a 3% chance that the true mean is 40."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#limitations-and-takeaways",
+    "href": "blog/posts/post8/index.html#limitations-and-takeaways",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "Limitations and takeaways",
+    "text": "Limitations and takeaways\nAll of this uses simulated normal data, not real working-hour data. Real data can be skewed or have other quirks that affect these methods. The hypothesis test also assumes the population standard deviation is known, which is rarely true in practice.\nThe 94.5% coverage is close to 95%, but bootstrap intervals won’t always hit exactly 95% in every setting.\nRunning these simulations made it clearer to me that confidence intervals and hypothesis tests are both statements about repeated sampling, not about a single sample. The bootstrap showed the uncertainty around one estimate, repeating the experiment showed what 95% coverage means, and the null simulations showed how a 5% test ends up rejecting a true hypothesis about 5% of the time."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#data-and-code",
+    "href": "blog/posts/post8/index.html#data-and-code",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "Data and Code",
+    "text": "Data and Code\nThis post uses simulated data, so no outside dataset is needed.\nThe analysis uses Python, NumPy, Pandas, and Matplotlib. The full simulation is in:\npython/blog_post8_simulation.py\nRunning the script reproduces all three figures and saves the simulation results in data/derived/. A fixed random seed is used so the results can be reproduced."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#one-bootstrap-interval",
+    "href": "blog/posts/post8/index.html#one-bootstrap-interval",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "One bootstrap interval",
+    "text": "One bootstrap interval\nI simulated weekly working hours from a normal distribution with a mean of 40 and a standard deviation of 8. Since I chose the population, I know the true mean is exactly 40, so I can check whether an interval catches it.\nI drew one sample of 150 observations. Its mean was 40.527 hours. Then I bootstrapped it: I drew 150 observations with replacement from that sample, took the mean, and repeated this 1,000 times.\n\n\n\nBootstrap distribution of sample means.\n\n\nFigure 1. Means from 1,000 bootstrap resamples. Dashed lines mark the 95% interval; the green line is the true mean.\nThe 2.5th and 97.5th percentiles of these means give a 95% confidence interval of [39.205, 41.857]. It contains 40, but one interval getting it right doesn’t show the method works 95% of the time."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#the-same-idea-behind-p-values",
+    "href": "blog/posts/post8/index.html#the-same-idea-behind-p-values",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "The same idea behind p-values",
+    "text": "The same idea behind p-values\nRepeated sampling also explains p-values. Using \\(\\mu\\) for the population mean, I tested whether average weekly hours equal 40:\n\\[H_0: \\mu = 40\\]\nTo keep it simple, I treated the standard deviation of 8 as known and used a two-sided z-test. I simulated 20,000 samples from a population where this null hypothesis is true and computed a z-statistic for each.\n\n\n\nSimulated null distribution with rejection regions and p-value tails.\n\n\nFigure 3. Simulated z-statistics under the null hypothesis. The rejection regions are beyond ±1.96, while the darker tails show outcomes at least as extreme as the observed z-statistic.\nAt the 5% level, we reject when z is below −1.96 or above 1.96. That happened in 4.77% of the simulated samples. Every one of those rejections is a Type I error, since the null was true every time. A 5% test is built to make that mistake about 5% of the time.\nThen I drew one sample from a population whose real mean was 41.2. Its mean was 41.405 hours, giving a z-statistic of 2.152 and a simulated two-sided p-value of 0.0300, so I rejected the null.\nThat 0.03 means a result at least this extreme would show up about 3% of the time if the true mean were 40. It isn’t the probability that the true mean is 40."
   }
 ]

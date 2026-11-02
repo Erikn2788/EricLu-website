@@ -1,0 +1,13 @@
+measure,value
+true_mean,40.0
+sample_size,150.0
+bootstrap_repetitions,1000.0
+coverage_experiments,1000.0
+sample_mean,40.52717547662806
+bootstrap_ci_lower,39.205017544820144
+bootstrap_ci_upper,41.85691056614988
+coverage_rate,0.945
+observed_test_mean,41.40540882015969
+observed_z,2.1515840558738595
+simulated_p_value,0.030048497575121243
+null_rejection_rate,0.0477
