@@ -1,0 +1,48 @@
+---
+title: "Does Tree Depth Matter for Stock Picking?"
+description: "I tested three tree depths in our classroom XGBoost model and compared their forecasts and portfolio returns."
+date: 2026-11-15
+categories: [R, XGBoost, Finance]
+image: ../../../images/blog9_stock_backtest.png
+---
+
+I started with the stock prediction model from class and tried making its trees shallower. Then I went the other way and made them deeper. The shallowest model had the smallest forecast error of the three, and its portfolio finished with the most money. But if all I wanted was a forecast for the next month, I would have been better off guessing a 0% return every time.
+
+## Changing the tree depth
+
+The original XGBoost model used recent returns, volatility, trading volume, and other price data to predict stock returns about a month ahead. It ranked the stocks by their predicted returns and built a portfolio from the top ten. In the example from the assignment, the portfolio beat SPY, but that was just one backtest.
+
+The classroom model used a maximum tree depth of 5. I lowered it to 2 and, as a follow-up, raised it to 8. A deeper tree can split the data more times and pick up more specific patterns. That can help if the patterns repeat. But short-term returns also react to things that aren't in past prices, like an unexpected earnings report. A pattern that fits the training data may not help with the next month's returns.
+
+I kept the inputs, number of trees, and learning rate the same. I used daily prices from Yahoo Finance for the 95 stocks on the classroom list and for SPY. All three models trained on the same 33,725 stock-day observations and were tested on the same 66,595 observations starting in January 2024. I left out any training record whose actual return wasn't fully known by the end of 2023.
+
+## Could any model beat a guess of 0%?
+
+I measured forecast accuracy by taking the absolute difference between each forecast and the actual return, then averaging those differences. For example, if a model predicts a 2% gain and the stock gains 5%, the error is 3 percentage points.
+
+| Forecast | Mean absolute error (percentage points) |
+|---|---:|
+| XGBoost, depth 2 | 6.65 |
+| Classroom XGBoost, depth 5 | 6.87 |
+| XGBoost, depth 8 | 7.02 |
+| Always predict a 0% return | 6.48 |
+
+Compared with the classroom model, going shallower reduced the average error by 0.22 percentage points. Going deeper increased it by 0.15 percentage points. Still, all three models lost to the same simple guess that each stock would neither gain nor lose value over the forecast period.
+
+## What happened when I used the forecasts to pick stocks?
+
+Every 19 trading days, I took each model's ten highest-ranked stocks and gave more weight to stocks with higher positive forecasts. The three portfolios and SPY used the same holding dates. I assumed a cost of 0.10% per buy or sell. Each model portfolio was sold and rebuilt every period, while SPY was bought at the start and sold at the end.
+
+![Growth of $1 for three XGBoost portfolios and SPY after assumed trading costs.](../../../images/blog9_stock_backtest.png)
+
+*Figure 1. Growth of $1 after assumed trading costs over 37 holding periods, from January 3, 2024, to October 22, 2026.*
+
+After costs, $1 grew to about $2.27 at depth 2, $1.87 at depth 5, and $1.70 at depth 8. SPY finished at $1.68. The 0% forecast isn't on the chart because it gives every stock the same score and doesn't tell me which ones to pick.
+
+A model can get the size of a return wrong and still put the better stock first. If it predicts that A will gain 8% and B will gain 5%, but they actually gain 3% and 1%, both forecasts are off. It still puts A ahead of B. My backtest also depends on how much money each model puts into each stock, so a higher portfolio return doesn't prove that the model ranked stocks better every time.
+
+Of the three depths I tried, **depth 2 had the lowest forecast error and the highest portfolio return**. I'd want to test it on another period before calling it a better model in general. This was one backtest with a fixed stock list, and I didn't test whether the extra return made up for the risk of holding a concentrated portfolio. The result I'd keep from this experiment is that a model can be useful for picking a portfolio in a backtest even when a flat guess is more accurate at predicting individual returns.
+
+## Data and code
+
+Daily price data came from Yahoo Finance through `tidyquant`. From the project root, run `source("R/blog_post9_analysis.R")`. The script reads `data/raw/blog9_market_data.rds`, writes the two result tables to `data/derived/`, and saves the backtest figure to `images/`.

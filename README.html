@@ -179,7 +179,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td>Blog Post 9</td>
-<td><em>To be added</em></td>
+<td><strong>Does Tree Depth Matter for Stock Picking?</strong></td>
 </tr>
 <tr class="even">
 <td>Blog Post 10</td>
@@ -205,6 +205,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 │       ├── post6/
 │       ├── post7/
 │       ├── post8/
+│       ├── post9/
 │       ├── ...
 │       └── post11/
 │
@@ -720,27 +721,43 @@ images/blog8_null_hypothesis_test.png</code></pre>
 </section>
 <section id="blog-post-9" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-9">Blog Post 9</h2>
-<section id="topic" class="level3">
-<h3 class="anchored" data-anchor-id="topic">Topic</h3>
-<p><em>To be added.</em></p>
+<section id="does-tree-depth-matter-for-stock-picking" class="level3">
+<h3 class="anchored" data-anchor-id="does-tree-depth-matter-for-stock-picking">Does Tree Depth Matter for Stock Picking?</h3>
+<p>Blog Post 9 compares three versions of the classroom XGBoost stock-return model. I kept the inputs and other model settings the same and tested maximum tree depths of 2, 5, and 8. Depth 5 was the classroom setting.</p>
+<p>The depth-2 model had the lowest forecast error of the three, but predicting a 0% return still had the lowest error overall. In the same backtest, the depth-2 portfolio had the highest return after assumed trading costs.</p>
 </section>
 <section id="data-7" class="level3">
 <h3 class="anchored" data-anchor-id="data-7">Data</h3>
-<p><em>To be added.</em></p>
+<p>The analysis uses daily Yahoo Finance price and volume data for the 95 stocks on the classroom list and for SPY, downloaded in R through <code>tidyquant</code>.</p>
+<p>The analysis reads the saved price data from:</p>
+<pre class="text"><code>data/raw/blog9_market_data.rds</code></pre>
+<p>The models use the same 33,725 training observations and 66,595 test observations. Test predictions start in January 2024. The portfolio comparison covers 37 holding periods from January 3, 2024, to October 22, 2026.</p>
 </section>
 <section id="replication-7" class="level3">
 <h3 class="anchored" data-anchor-id="replication-7">Replication</h3>
-<p>Analysis script:</p>
+<p>The analysis script is:</p>
 <pre class="text"><code>R/blog_post9_analysis.R</code></pre>
-<p>Quarto source:</p>
-<pre class="text"><code>blog/posts/post9/</code></pre>
+<p>Install the required R packages if they are not already installed:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"tidyverse"</span>, <span class="st">"slider"</span>, <span class="st">"tidymodels"</span>, <span class="st">"xgboost"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Place the saved <code>.rds</code> file at the path listed above, then run the following from the repository root:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/blog_post9_analysis.R"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The script reads the saved data without downloading it again. It compares forecast errors against a 0% return forecast and backtests the portfolios against SPY using a cost of 0.10% per buy or sell.</p>
+<p>Derived results:</p>
+<pre class="text"><code>data/derived/blog9_prediction_results.csv
+data/derived/blog9_portfolio_results.csv</code></pre>
+<p>Figure:</p>
+<pre class="text"><code>images/blog9_stock_backtest.png</code></pre>
+</section>
+<section id="quarto-source-8" class="level3">
+<h3 class="anchored" data-anchor-id="quarto-source-8">Quarto Source</h3>
+<pre class="text"><code>blog/posts/post9/index.qmd</code></pre>
 <hr>
 </section>
 </section>
 <section id="blog-post-10" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-10">Blog Post 10</h2>
-<section id="topic-1" class="level3">
-<h3 class="anchored" data-anchor-id="topic-1">Topic</h3>
+<section id="topic" class="level3">
+<h3 class="anchored" data-anchor-id="topic">Topic</h3>
 <p><em>To be added.</em></p>
 </section>
 <section id="data-8" class="level3">
@@ -758,8 +775,8 @@ images/blog8_null_hypothesis_test.png</code></pre>
 </section>
 <section id="blog-post-11" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-11">Blog Post 11</h2>
-<section id="topic-2" class="level3">
-<h3 class="anchored" data-anchor-id="topic-2">Topic</h3>
+<section id="topic-1" class="level3">
+<h3 class="anchored" data-anchor-id="topic-1">Topic</h3>
 <p><em>To be added.</em></p>
 </section>
 <section id="data-9" class="level3">

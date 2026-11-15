@@ -1,4 +1,3 @@
-
 # Computational Methods for Economists
 
 This repository contains my course website, blog posts, code, data-processing files, and visualizations for **Computational Methods for Economists**.
@@ -17,7 +16,7 @@ The website is built with Quarto and published through GitHub Pages.
 | Blog Post 6 | **Matching Generations with SQL: How Much Does Income Persist Across Generations?** |
 | Blog Post 7 | **Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?** |
 | Blog Post 8 | **Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?** |
-| Blog Post 9 | *To be added* |
+| Blog Post 9 | **Does Tree Depth Matter for Stock Picking?** |
 | Blog Post 10 | *To be added* |
 | Blog Post 11 | *To be added* |
 
@@ -35,6 +34,7 @@ The website is built with Quarto and published through GitHub Pages.
 │       ├── post6/
 │       ├── post7/
 │       ├── post8/
+│       ├── post9/
 │       ├── ...
 │       └── post11/
 │
@@ -691,26 +691,63 @@ blog/posts/post8/
 
 ## Blog Post 9
 
-### Topic
+### Does Tree Depth Matter for Stock Picking?
 
-*To be added.*
+Blog Post 9 compares three versions of the classroom XGBoost stock-return model. I kept the inputs and other model settings the same and tested maximum tree depths of 2, 5, and 8. Depth 5 was the classroom setting.
+
+The depth-2 model had the lowest forecast error of the three, but predicting a 0% return still had the lowest error overall. In the same backtest, the depth-2 portfolio had the highest return after assumed trading costs.
 
 ### Data
 
-*To be added.*
+The analysis uses daily Yahoo Finance price and volume data for the 95 stocks on the classroom list and for SPY, downloaded in R through `tidyquant`.
+
+The analysis reads the saved price data from:
+
+```text
+data/raw/blog9_market_data.rds
+```
+
+The models use the same 33,725 training observations and 66,595 test observations. Test predictions start in January 2024. The portfolio comparison covers 37 holding periods from January 3, 2024, to October 22, 2026.
 
 ### Replication
 
-Analysis script:
+The analysis script is:
 
 ```text
 R/blog_post9_analysis.R
 ```
 
-Quarto source:
+Install the required R packages if they are not already installed:
+
+```r
+install.packages(c("tidyverse", "slider", "tidymodels", "xgboost"))
+```
+
+Place the saved `.rds` file at the path listed above, then run the following from the repository root:
+
+```r
+source("R/blog_post9_analysis.R")
+```
+
+The script reads the saved data without downloading it again. It compares forecast errors against a 0% return forecast and backtests the portfolios against SPY using a cost of 0.10% per buy or sell.
+
+Derived results:
 
 ```text
-blog/posts/post9/
+data/derived/blog9_prediction_results.csv
+data/derived/blog9_portfolio_results.csv
+```
+
+Figure:
+
+```text
+images/blog9_stock_backtest.png
+```
+
+### Quarto Source
+
+```text
+blog/posts/post9/index.qmd
 ```
 
 ---
