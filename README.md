@@ -1,3 +1,4 @@
+
 # Computational Methods for Economists
 
 This repository contains my course website, blog posts, code, data-processing files, and visualizations for **Computational Methods for Economists**.
@@ -17,7 +18,7 @@ The website is built with Quarto and published through GitHub Pages.
 | Blog Post 7 | **Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?** |
 | Blog Post 8 | **Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?** |
 | Blog Post 9 | **Does Tree Depth Matter for Stock Picking?** |
-| Blog Post 10 | *To be added* |
+| Blog Post 10 | **Can Past Payment Behavior Predict Credit Card Default?** |
 | Blog Post 11 | *To be added* |
 
 ## Repository Structure
@@ -35,7 +36,7 @@ The website is built with Quarto and published through GitHub Pages.
 │       ├── post7/
 │       ├── post8/
 │       ├── post9/
-│       ├── ...
+│       ├── post10/
 │       └── post11/
 │
 ├── R/
@@ -754,26 +755,228 @@ blog/posts/post9/index.qmd
 
 ## Blog Post 10
 
-### Topic
+### Can Past Payment Behavior Predict Credit Card Default?
 
-*To be added.*
+Blog Post 10 uses R to compare logistic regression and random forest models for predicting whether a credit card customer will default in the following month.
+
+The post also includes a simple baseline that always predicts no default. The main question is whether more flexible machine learning models can identify risky borrowers more effectively than a traditional statistical model.
+
+One important finding is that prediction accuracy alone can be misleading when most customers do not default.
 
 ### Data
 
-*To be added.*
+The analysis uses the **Default of Credit Card Clients** dataset from the UCI Machine Learning Repository.
+
+The dataset contains **30,000 credit card customers in Taiwan in 2005**, with 23 predictor variables.
+
+The predictors include credit limits, demographic information, repayment status, bill amounts, and previous payments.
+
+The outcome variable indicates whether a customer defaulted in the following month.
+
+There are no missing observations in the dataset.
+
+The default rates are:
+
+| Outcome | Percentage |
+|---|---:|
+| No default | 77.88% |
+| Default | 22.12% |
+
+Because most customers did not default, a model that always predicts no default would achieve approximately 78% accuracy without identifying any actual defaults.
+
+The raw data are downloaded and processed using:
+
+```text
+R/blog_post10_data.R
+```
+
+The data files are saved as:
+
+```text
+data/raw/blog10_original.zip
+data/raw/blog10_credit_default.csv
+```
+
+Data source:
+
+[UCI Machine Learning Repository — Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients)
+
+### Models and Evaluation
+
+The analysis compares three approaches:
+
+1. **Always predict no default:** A simple baseline.
+2. **Logistic Regression:** A traditional statistical classification model.
+3. **Random Forest:** An ensemble of decision trees that can capture nonlinear relationships.
+
+The dataset was divided into an 80% training sample and a 20% test sample using stratified random sampling.
+
+The final split contains:
+
+| Sample | Observations | Default Rate |
+|---|---:|---:|
+| Training | 23,999 | 22.12% |
+| Test | 6,001 | 22.13% |
+
+The random forest uses 200 trees.
+
+I tested combinations of:
+
+```text
+mtry = 4, 8, 12
+min_n = 5, 20
+```
+
+Three-fold cross-validation was used on the training sample to choose the random forest parameters.
+
+The selected parameters were:
+
+```text
+mtry = 4
+min_n = 20
+```
+
+The test data were not used during hyperparameter selection.
+
+### Results
+
+Models were evaluated using accuracy, recall, ROC-AUC, and PR-AUC.
+
+The out-of-sample results were:
+
+| Model | Accuracy | Recall | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|
+| Always predict no default | 77.9% | 0.0% | 0.500 | — |
+| Logistic Regression | 81.0% | 24.7% | 0.722 | 0.496 |
+| Random Forest | **81.6%** | **38.6%** | **0.782** | **0.547** |
+
+The random forest performed better than logistic regression across the reported metrics.
+
+The difference in accuracy was relatively small, but the difference in recall was more noticeable. Using a 50% classification threshold, the random forest identified 38.6% of actual defaults, compared with 24.7% for logistic regression.
+
+However, this also means the random forest missed approximately 61% of actual defaults.
+
+The constant baseline's PR-AUC is not reported because its predictions do not distinguish between customers. The default prevalence of approximately 22% provides a useful reference level for precision-recall analysis.
+
+### Feature Importance
+
+I used permutation importance to examine which predictors contributed most to the random forest model.
+
+The most important predictor was:
+
+```text
+PAY_0
+```
+
+This variable represents the most recent repayment status.
+
+Other important variables included:
+
+```text
+BILL_AMT3
+BILL_AMT2
+BILL_AMT4
+PAY_AMT1
+PAY_2
+```
+
+These variables describe previous bill amounts, payments, and repayment history.
+
+The findings suggest that recent payment behavior provides useful information for predicting default risk.
+
+However, feature importance measures predictive usefulness rather than causal effects.
 
 ### Replication
 
-Analysis script:
+The analysis uses R and the following packages:
 
 ```text
-R/blog_post10_analysis.R
+readxl
+tidymodels
+ranger
+ggplot2
+readr
 ```
 
-Quarto source:
+Install the required packages if needed:
+
+```r
+install.packages(c(
+  "readxl",
+  "tidymodels",
+  "ranger",
+  "ggplot2",
+  "readr"
+))
+```
+
+**Step 1: Download and prepare the data.**
+
+From the repository root, run:
+
+```r
+source("R/blog_post10_data.R")
+```
+
+The script downloads the original dataset from UCI, processes the Excel file, and saves the cleaned data as CSV.
+
+**Step 2: Train and evaluate the models.**
+
+```r
+source("R/blog_post10_analysis.R")
+```
+
+The analysis uses the saved training/test split, performs cross-validation on the training sample, fits logistic regression and random forest models, and evaluates their predictions on the test sample.
+
+The saved training/test split is:
 
 ```text
-blog/posts/post10/
+data/derived/blog10_data_split.rds
+```
+
+The model comparison and prediction outputs are:
+
+```text
+data/derived/blog10_model_comparison.csv
+data/derived/blog10_predictions.csv
+data/derived/blog10_random_forest_tuning.csv
+```
+
+The trained random forest is saved as:
+
+```text
+data/derived/blog10_random_forest_model.rds
+```
+
+**Step 3: Generate the visualizations.**
+
+```r
+source("R/blog_post10_visualization.R")
+```
+
+The visualization script uses the saved predictions and trained random forest to generate the ROC curves and permutation feature importance plot.
+
+The feature importance results are saved as:
+
+```text
+data/derived/blog10_feature_importance.csv
+```
+
+Figures:
+
+```text
+images/blog10_roc_curve.png
+images/blog10_feature_importance.png
+```
+
+The ROC figure compares the two machine learning models on the same test sample.
+
+The feature importance figure shows the 12 most important variables identified by the random forest.
+
+### Quarto Source
+
+```text
+blog/posts/post10/index.qmd
 ```
 
 ---

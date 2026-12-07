@@ -183,7 +183,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td>Blog Post 10</td>
-<td><em>To be added</em></td>
+<td><strong>Can Past Payment Behavior Predict Credit Card Default?</strong></td>
 </tr>
 <tr class="odd">
 <td>Blog Post 11</td>
@@ -206,7 +206,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 │       ├── post7/
 │       ├── post8/
 │       ├── post9/
-│       ├── ...
+│       ├── post10/
 │       └── post11/
 │
 ├── R/
@@ -756,27 +756,199 @@ data/derived/blog9_portfolio_results.csv</code></pre>
 </section>
 <section id="blog-post-10" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-10">Blog Post 10</h2>
-<section id="topic" class="level3">
-<h3 class="anchored" data-anchor-id="topic">Topic</h3>
-<p><em>To be added.</em></p>
+<section id="can-past-payment-behavior-predict-credit-card-default" class="level3">
+<h3 class="anchored" data-anchor-id="can-past-payment-behavior-predict-credit-card-default">Can Past Payment Behavior Predict Credit Card Default?</h3>
+<p>Blog Post 10 uses R to compare logistic regression and random forest models for predicting whether a credit card customer will default in the following month.</p>
+<p>The post also includes a simple baseline that always predicts no default. The main question is whether more flexible machine learning models can identify risky borrowers more effectively than a traditional statistical model.</p>
+<p>One important finding is that prediction accuracy alone can be misleading when most customers do not default.</p>
 </section>
 <section id="data-8" class="level3">
 <h3 class="anchored" data-anchor-id="data-8">Data</h3>
-<p><em>To be added.</em></p>
+<p>The analysis uses the <strong>Default of Credit Card Clients</strong> dataset from the UCI Machine Learning Repository.</p>
+<p>The dataset contains <strong>30,000 credit card customers in Taiwan in 2005</strong>, with 23 predictor variables.</p>
+<p>The predictors include credit limits, demographic information, repayment status, bill amounts, and previous payments.</p>
+<p>The outcome variable indicates whether a customer defaulted in the following month.</p>
+<p>There are no missing observations in the dataset.</p>
+<p>The default rates are:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Outcome</th>
+<th style="text-align: right;">Percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No default</td>
+<td style="text-align: right;">77.88%</td>
+</tr>
+<tr class="even">
+<td>Default</td>
+<td style="text-align: right;">22.12%</td>
+</tr>
+</tbody>
+</table>
+<p>Because most customers did not default, a model that always predicts no default would achieve approximately 78% accuracy without identifying any actual defaults.</p>
+<p>The raw data are downloaded and processed using:</p>
+<pre class="text"><code>R/blog_post10_data.R</code></pre>
+<p>The data files are saved as:</p>
+<pre class="text"><code>data/raw/blog10_original.zip
+data/raw/blog10_credit_default.csv</code></pre>
+<p>Data source:</p>
+<p><a href="https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients">UCI Machine Learning Repository — Default of Credit Card Clients</a></p>
+</section>
+<section id="models-and-evaluation" class="level3">
+<h3 class="anchored" data-anchor-id="models-and-evaluation">Models and Evaluation</h3>
+<p>The analysis compares three approaches:</p>
+<ol type="1">
+<li><strong>Always predict no default:</strong> A simple baseline.</li>
+<li><strong>Logistic Regression:</strong> A traditional statistical classification model.</li>
+<li><strong>Random Forest:</strong> An ensemble of decision trees that can capture nonlinear relationships.</li>
+</ol>
+<p>The dataset was divided into an 80% training sample and a 20% test sample using stratified random sampling.</p>
+<p>The final split contains:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Sample</th>
+<th style="text-align: right;">Observations</th>
+<th style="text-align: right;">Default Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Training</td>
+<td style="text-align: right;">23,999</td>
+<td style="text-align: right;">22.12%</td>
+</tr>
+<tr class="even">
+<td>Test</td>
+<td style="text-align: right;">6,001</td>
+<td style="text-align: right;">22.13%</td>
+</tr>
+</tbody>
+</table>
+<p>The random forest uses 200 trees.</p>
+<p>I tested combinations of:</p>
+<pre class="text"><code>mtry = 4, 8, 12
+min_n = 5, 20</code></pre>
+<p>Three-fold cross-validation was used on the training sample to choose the random forest parameters.</p>
+<p>The selected parameters were:</p>
+<pre class="text"><code>mtry = 4
+min_n = 20</code></pre>
+<p>The test data were not used during hyperparameter selection.</p>
+</section>
+<section id="results" class="level3">
+<h3 class="anchored" data-anchor-id="results">Results</h3>
+<p>Models were evaluated using accuracy, recall, ROC-AUC, and PR-AUC.</p>
+<p>The out-of-sample results were:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">ROC-AUC</th>
+<th style="text-align: right;">PR-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Always predict no default</td>
+<td style="text-align: right;">77.9%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.500</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td>Logistic Regression</td>
+<td style="text-align: right;">81.0%</td>
+<td style="text-align: right;">24.7%</td>
+<td style="text-align: right;">0.722</td>
+<td style="text-align: right;">0.496</td>
+</tr>
+<tr class="odd">
+<td>Random Forest</td>
+<td style="text-align: right;"><strong>81.6%</strong></td>
+<td style="text-align: right;"><strong>38.6%</strong></td>
+<td style="text-align: right;"><strong>0.782</strong></td>
+<td style="text-align: right;"><strong>0.547</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The random forest performed better than logistic regression across the reported metrics.</p>
+<p>The difference in accuracy was relatively small, but the difference in recall was more noticeable. Using a 50% classification threshold, the random forest identified 38.6% of actual defaults, compared with 24.7% for logistic regression.</p>
+<p>However, this also means the random forest missed approximately 61% of actual defaults.</p>
+<p>The constant baseline’s PR-AUC is not reported because its predictions do not distinguish between customers. The default prevalence of approximately 22% provides a useful reference level for precision-recall analysis.</p>
+</section>
+<section id="feature-importance" class="level3">
+<h3 class="anchored" data-anchor-id="feature-importance">Feature Importance</h3>
+<p>I used permutation importance to examine which predictors contributed most to the random forest model.</p>
+<p>The most important predictor was:</p>
+<pre class="text"><code>PAY_0</code></pre>
+<p>This variable represents the most recent repayment status.</p>
+<p>Other important variables included:</p>
+<pre class="text"><code>BILL_AMT3
+BILL_AMT2
+BILL_AMT4
+PAY_AMT1
+PAY_2</code></pre>
+<p>These variables describe previous bill amounts, payments, and repayment history.</p>
+<p>The findings suggest that recent payment behavior provides useful information for predicting default risk.</p>
+<p>However, feature importance measures predictive usefulness rather than causal effects.</p>
 </section>
 <section id="replication-8" class="level3">
 <h3 class="anchored" data-anchor-id="replication-8">Replication</h3>
-<p>Analysis script:</p>
-<pre class="text"><code>R/blog_post10_analysis.R</code></pre>
-<p>Quarto source:</p>
-<pre class="text"><code>blog/posts/post10/</code></pre>
+<p>The analysis uses R and the following packages:</p>
+<pre class="text"><code>readxl
+tidymodels
+ranger
+ggplot2
+readr</code></pre>
+<p>Install the required packages if needed:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(</span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"readxl"</span>,</span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"tidymodels"</span>,</span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ranger"</span>,</span>
+<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ggplot2"</span>,</span>
+<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"readr"</span></span>
+<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Step 1: Download and prepare the data.</strong></p>
+<p>From the repository root, run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/blog_post10_data.R"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The script downloads the original dataset from UCI, processes the Excel file, and saves the cleaned data as CSV.</p>
+<p><strong>Step 2: Train and evaluate the models.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/blog_post10_analysis.R"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The analysis uses the saved training/test split, performs cross-validation on the training sample, fits logistic regression and random forest models, and evaluates their predictions on the test sample.</p>
+<p>The saved training/test split is:</p>
+<pre class="text"><code>data/derived/blog10_data_split.rds</code></pre>
+<p>The model comparison and prediction outputs are:</p>
+<pre class="text"><code>data/derived/blog10_model_comparison.csv
+data/derived/blog10_predictions.csv
+data/derived/blog10_random_forest_tuning.csv</code></pre>
+<p>The trained random forest is saved as:</p>
+<pre class="text"><code>data/derived/blog10_random_forest_model.rds</code></pre>
+<p><strong>Step 3: Generate the visualizations.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"R/blog_post10_visualization.R"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The visualization script uses the saved predictions and trained random forest to generate the ROC curves and permutation feature importance plot.</p>
+<p>The feature importance results are saved as:</p>
+<pre class="text"><code>data/derived/blog10_feature_importance.csv</code></pre>
+<p>Figures:</p>
+<pre class="text"><code>images/blog10_roc_curve.png
+images/blog10_feature_importance.png</code></pre>
+<p>The ROC figure compares the two machine learning models on the same test sample.</p>
+<p>The feature importance figure shows the 12 most important variables identified by the random forest.</p>
+</section>
+<section id="quarto-source-9" class="level3">
+<h3 class="anchored" data-anchor-id="quarto-source-9">Quarto Source</h3>
+<pre class="text"><code>blog/posts/post10/index.qmd</code></pre>
 <hr>
 </section>
 </section>
 <section id="blog-post-11" class="level2">
 <h2 class="anchored" data-anchor-id="blog-post-11">Blog Post 11</h2>
-<section id="topic-1" class="level3">
-<h3 class="anchored" data-anchor-id="topic-1">Topic</h3>
+<section id="topic" class="level3">
+<h3 class="anchored" data-anchor-id="topic">Topic</h3>
 <p><em>To be added.</em></p>
 </section>
 <section id="data-9" class="level3">

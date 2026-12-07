@@ -130,7 +130,7 @@
     "href": "blog/index.html",
     "title": "Blog",
     "section": "",
-    "text": "Does Tree Depth Matter for Stock Picking?\n\n\nI tested three tree depths in our classroom XGBoost model and compared their forecasts and portfolio returns.\n\n\n\n\n\nNov 15, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDoes a 95% Confidence Interval Really Contain the Truth 95% of the Time?\n\n\nUsing Python simulations to understand bootstrap confidence intervals and hypothesis testing.\n\n\n\n\n\nNov 2, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDid Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?\n\n\nExploring income and life expectancy using World Bank data and Plotly.\n\n\n\n\n\nOct 26, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nMatching Generations with SQL: How Much Does Income Persist Across Generations?\n\n\nUsing Python and SQL to study intergenerational earnings mobility with NLSY data.\n\n\n\n\n\nOct 23, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhere Is Poverty Concentrated in Pennsylvania?\n\n\nExploring county-level poverty rates across Pennsylvania using Census data and Python.\n\n\n\n\n\nOct 19, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Much Has the Federal Minimum Wage Lost in Purchasing Power?\n\n\n\n\n\n\n\n\nOct 5, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Unequal Was the COVID-19 Unemployment Shock Across Education Groups?\n\n\n\n\n\n\n\n\nSep 28, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Skills Show Up Most in Data, AI, and ML Jobs?\n\n\n\n\n\n\n\n\nSep 20, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Does a p-Value Really Mean?\n\n\nUnderstanding p-values through a simple coin-flipping experiment.\n\n\n\n\n\nSep 9, 2026\n\n\n\n\n\nNo matching items"
+    "text": "Can Past Payment Behavior Predict Credit Card Default?\n\n\nComparing logistic regression and random forests to predict credit card default.\n\n\n\n\n\nDec 7, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDoes Tree Depth Matter for Stock Picking?\n\n\nI tested three tree depths in our classroom XGBoost model and compared their forecasts and portfolio returns.\n\n\n\n\n\nNov 15, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDoes a 95% Confidence Interval Really Contain the Truth 95% of the Time?\n\n\nUsing Python simulations to understand bootstrap confidence intervals and hypothesis testing.\n\n\n\n\n\nNov 2, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDid Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?\n\n\nExploring income and life expectancy using World Bank data and Plotly.\n\n\n\n\n\nOct 26, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nMatching Generations with SQL: How Much Does Income Persist Across Generations?\n\n\nUsing Python and SQL to study intergenerational earnings mobility with NLSY data.\n\n\n\n\n\nOct 23, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhere Is Poverty Concentrated in Pennsylvania?\n\n\nExploring county-level poverty rates across Pennsylvania using Census data and Python.\n\n\n\n\n\nOct 19, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Much Has the Federal Minimum Wage Lost in Purchasing Power?\n\n\n\n\n\n\n\n\nOct 5, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Unequal Was the COVID-19 Unemployment Shock Across Education Groups?\n\n\n\n\n\n\n\n\nSep 28, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Skills Show Up Most in Data, AI, and ML Jobs?\n\n\n\n\n\n\n\n\nSep 20, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Does a p-Value Really Mean?\n\n\nUnderstanding p-values through a simple coin-flipping experiment.\n\n\n\n\n\nSep 9, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "about.html",
@@ -824,5 +824,75 @@
     "title": "Does Tree Depth Matter for Stock Picking?",
     "section": "What happened when I used the forecasts to pick stocks?",
     "text": "What happened when I used the forecasts to pick stocks?\nEvery 19 trading days, I took each model’s ten highest-ranked stocks and gave more weight to stocks with higher positive forecasts. The three portfolios and SPY used the same holding dates. I assumed a cost of 0.10% per buy or sell. Each model portfolio was sold and rebuilt every period, while SPY was bought at the start and sold at the end.\n\n\n\nGrowth of $1 for three XGBoost portfolios and SPY after assumed trading costs.\n\n\nFigure 1. Growth of $1 after assumed trading costs over 37 holding periods, from January 3, 2024, to October 22, 2026.\nAfter costs, $1 grew to about $2.27 at depth 2, $1.87 at depth 5, and $1.70 at depth 8. SPY finished at $1.68. The 0% forecast isn’t on the chart because it gives every stock the same score and doesn’t tell me which ones to pick.\nA model can get the size of a return wrong and still put the better stock first. If it predicts that A will gain 8% and B will gain 5%, but they actually gain 3% and 1%, both forecasts are off. It still puts A ahead of B. My backtest also depends on how much money each model puts into each stock, so a higher portfolio return doesn’t prove that the model ranked stocks better every time.\nOf the three depths I tried, depth 2 had the lowest forecast error and the highest portfolio return. I’d want to test it on another period before calling it a better model in general. This was one backtest with a fixed stock list, and I didn’t test whether the extra return made up for the risk of holding a concentrated portfolio. The result I’d keep from this experiment is that a model can be useful for picking a portfolio in a backtest even when a flat guess is more accurate at predicting individual returns."
+  },
+  {
+    "objectID": "blog/posts/post10/index.html",
+    "href": "blog/posts/post10/index.html",
+    "title": "Can Past Payment Behavior Predict Credit Card Default?",
+    "section": "",
+    "text": "If you only look at how someone has paid their credit card bills in the past, can you tell whether they’ll default next month?\nI got interested in this because credit risk is a big part of finance. Banks need to spot risky borrowers, but most customers pay back what they owe. That means a model can reach fairly high accuracy without being much use.\nIn this post I compare two models for predicting credit card default, logistic regression and a random forest. I also include a simple baseline that always predicts no default."
+  },
+  {
+    "objectID": "blog/posts/post10/index.html#introduction",
+    "href": "blog/posts/post10/index.html#introduction",
+    "title": "Can Past Payment Behavior Predict Credit Card Default?",
+    "section": "",
+    "text": "If you only look at how someone has paid their credit card bills in the past, can you tell whether they’ll default next month?\nI got interested in this because credit risk is a big part of finance. Banks need to spot risky borrowers, but most customers pay back what they owe. That means a model can reach fairly high accuracy without being much use.\nIn this post I compare two models for predicting credit card default, logistic regression and a random forest. I also include a simple baseline that always predicts no default."
+  },
+  {
+    "objectID": "blog/posts/post10/index.html#the-data",
+    "href": "blog/posts/post10/index.html#the-data",
+    "title": "Can Past Payment Behavior Predict Credit Card Default?",
+    "section": "The Data",
+    "text": "The Data\nThe data come from the Default of Credit Card Clients dataset in the UCI Machine Learning Repository. It covers 30,000 credit card customers in Taiwan in 2005.\nThere are 23 predictors, including credit limits, repayment status, bill amounts, and past payments. The outcome is whether the customer defaulted the following month.\nThe data had no missing values. About 22.12% of customers defaulted and 77.88% didn’t.\nThat imbalance matters. A model that predicted nobody would default would already be close to 78% accurate, while catching zero actual defaults."
+  },
+  {
+    "objectID": "blog/posts/post10/index.html#building-the-models",
+    "href": "blog/posts/post10/index.html#building-the-models",
+    "title": "Can Past Payment Behavior Predict Credit Card Default?",
+    "section": "Building the Models",
+    "text": "Building the Models\nI randomly split the data into a training set with 80% of the observations and a test set with the other 20%. I used stratified sampling so both sets had about the same default rate.\nI compared three approaches:\n\nSimple baseline: Always predict that the customer won’t default.\nLogistic regression: A standard statistical model that estimates the probability of default.\nRandom forest: Many decision trees combined, which can pick up more complicated patterns.\n\nThe random forest used 200 trees. I tried different values for mtry, the number of predictors considered at each split, and min_n, the minimum node size.\nTo choose these settings, I used three-fold cross-validation on the training data. The best combination was mtry = 4 and min_n = 20.\nThe test data played no part in choosing the settings."
+  },
+  {
+    "objectID": "blog/posts/post10/index.html#comparing-prediction-performance",
+    "href": "blog/posts/post10/index.html#comparing-prediction-performance",
+    "title": "Can Past Payment Behavior Predict Credit Card Default?",
+    "section": "Comparing Prediction Performance",
+    "text": "Comparing Prediction Performance\nThese are the results on the 6,001 observations in the test set:\n\n\n\nModel\nAccuracy\nRecall\nROC-AUC\nPR-AUC\n\n\n\n\nAlways predict no default\n77.9%\n0.0%\n0.500\n—\n\n\nLogistic Regression\n81.0%\n24.7%\n0.722\n0.496\n\n\nRandom Forest\n81.6%\n38.6%\n0.782\n0.547\n\n\n\nThe random forest beat logistic regression on all four measures.\nThe gap in accuracy was small, though. The bigger difference was in recall.\nWith a 50% classification threshold, logistic regression caught only 24.7% of the customers who actually defaulted. The random forest caught 38.6%.\nThat’s better, but it still means the random forest missed about 61% of actual defaults.\nThis is why accuracy on its own can be misleading when the outcome you’re predicting is uncommon."
+  },
+  {
+    "objectID": "blog/posts/post10/index.html#roc-curves",
+    "href": "blog/posts/post10/index.html#roc-curves",
+    "title": "Can Past Payment Behavior Predict Credit Card Default?",
+    "section": "ROC Curves",
+    "text": "ROC Curves\n\n\n\nOut-of-sample ROC curves for logistic regression and random forest.\n\n\nThe ROC curve shows how well a model separates customers who default from those who don’t, across different classification thresholds.\nThe random forest’s ROC-AUC is 0.782, compared with 0.722 for logistic regression. So it does a better job of ranking customers by default risk overall, not just at one threshold."
+  },
+  {
+    "objectID": "blog/posts/post10/index.html#what-did-the-model-learn",
+    "href": "blog/posts/post10/index.html#what-did-the-model-learn",
+    "title": "Can Past Payment Behavior Predict Credit Card Default?",
+    "section": "What Did the Model Learn?",
+    "text": "What Did the Model Learn?\nTo see which variables the random forest relied on most, I looked at permutation feature importance.\n\n\n\nThe most important predictors in the random forest model.\n\n\nThe top variable was PAY_0, the most recent repayment status.\nSeveral bill amounts, including BILL_AMT3, BILL_AMT2, and BILL_AMT4, were also near the top, along with past payment amounts and repayment status.\nThat seems reasonable to me. How someone has been handling their payments should say something about how they’ll handle them next.\nFeature importance doesn’t show causation, though. It only tells us which variables were useful to this particular model."
+  },
+  {
+    "objectID": "blog/posts/post10/index.html#which-model-would-i-choose",
+    "href": "blog/posts/post10/index.html#which-model-would-i-choose",
+    "title": "Can Past Payment Behavior Predict Credit Card Default?",
+    "section": "Which Model Would I Choose?",
+    "text": "Which Model Would I Choose?\nFor predicting default risk in this dataset, I’d pick the random forest over logistic regression.\nIt had higher ROC-AUC and PR-AUC, and it caught more of the customers who actually defaulted.\nI wouldn’t use it as is for real lending decisions. The data are from 2005, and a 50% threshold may not make sense when missing a default and wrongly flagging a good customer cost different amounts.\nA good next step would be to try different thresholds and see how the balance between recall and false positives shifts."
+  },
+  {
+    "objectID": "blog/posts/post10/index.html#conclusion",
+    "href": "blog/posts/post10/index.html#conclusion",
+    "title": "Can Past Payment Behavior Predict Credit Card Default?",
+    "section": "Conclusion",
+    "text": "Conclusion\nThe main thing I took from this is that higher accuracy doesn’t automatically make a model more useful.\nThe random forest did better than logistic regression, but it still missed many actual defaults. Recent repayment behavior turned out to be especially useful for predicting credit risk.\nMachine learning can help find patterns in financial data, but picking the right way to evaluate a model matters as much as picking the algorithm."
+  },
+  {
+    "objectID": "blog/posts/post10/index.html#data-and-code",
+    "href": "blog/posts/post10/index.html#data-and-code",
+    "title": "Can Past Payment Behavior Predict Credit Card Default?",
+    "section": "Data and Code",
+    "text": "Data and Code\n\nData: UCI Default of Credit Card Clients\nData preparation: R/blog_post10_data.R\nModel training and evaluation: R/blog_post10_analysis.R\nVisualizations: R/blog_post10_visualization.R\n\nThe analysis uses R with tidymodels and ranger. The random forest settings were chosen with cross-validation on the training set, and the models were evaluated on a separate test set."
   }
 ]

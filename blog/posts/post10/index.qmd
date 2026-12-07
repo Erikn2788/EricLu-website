@@ -1,0 +1,111 @@
+
+---
+title: "Can Past Payment Behavior Predict Credit Card Default?"
+date: "2026-12-07"
+categories: [R, Machine Learning, Finance]
+image: "../../../images/blog10_feature_importance.png"
+description: "Comparing logistic regression and random forests to predict credit card default."
+---
+
+## Introduction
+
+If you only look at how someone has paid their credit card bills in the past, can you tell whether they'll default next month?
+
+I got interested in this because credit risk is a big part of finance. Banks need to spot risky borrowers, but most customers pay back what they owe. That means a model can reach fairly high accuracy without being much use.
+
+In this post I compare two models for predicting credit card default, logistic regression and a random forest. I also include a simple baseline that always predicts no default.
+
+## The Data
+
+The data come from the *Default of Credit Card Clients* dataset in the UCI Machine Learning Repository. It covers 30,000 credit card customers in Taiwan in 2005.
+
+There are 23 predictors, including credit limits, repayment status, bill amounts, and past payments. The outcome is whether the customer defaulted the following month.
+
+The data had no missing values. About 22.12% of customers defaulted and 77.88% didn't.
+
+That imbalance matters. A model that predicted nobody would default would already be close to 78% accurate, while catching zero actual defaults.
+
+## Building the Models
+
+I randomly split the data into a training set with 80% of the observations and a test set with the other 20%. I used stratified sampling so both sets had about the same default rate.
+
+I compared three approaches:
+
+1. **Simple baseline:** Always predict that the customer won't default.
+2. **Logistic regression:** A standard statistical model that estimates the probability of default.
+3. **Random forest:** Many decision trees combined, which can pick up more complicated patterns.
+
+The random forest used 200 trees. I tried different values for `mtry`, the number of predictors considered at each split, and `min_n`, the minimum node size.
+
+To choose these settings, I used three-fold cross-validation on the training data. The best combination was `mtry = 4` and `min_n = 20`.
+
+The test data played no part in choosing the settings.
+
+## Comparing Prediction Performance
+
+These are the results on the 6,001 observations in the test set:
+
+| Model | Accuracy | Recall | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|
+| Always predict no default | 77.9% | 0.0% | 0.500 | — |
+| Logistic Regression | 81.0% | 24.7% | 0.722 | 0.496 |
+| Random Forest | **81.6%** | **38.6%** | **0.782** | **0.547** |
+
+The random forest beat logistic regression on all four measures.
+
+The gap in accuracy was small, though. The bigger difference was in recall.
+
+With a 50% classification threshold, logistic regression caught only 24.7% of the customers who actually defaulted. The random forest caught 38.6%.
+
+That's better, but it still means the random forest missed about 61% of actual defaults.
+
+This is why accuracy on its own can be misleading when the outcome you're predicting is uncommon.
+
+## ROC Curves
+
+![Out-of-sample ROC curves for logistic regression and random forest.](../../../images/blog10_roc_curve.png)
+
+The ROC curve shows how well a model separates customers who default from those who don't, across different classification thresholds.
+
+The random forest's ROC-AUC is 0.782, compared with 0.722 for logistic regression. So it does a better job of ranking customers by default risk overall, not just at one threshold.
+
+## What Did the Model Learn?
+
+To see which variables the random forest relied on most, I looked at permutation feature importance.
+
+![The most important predictors in the random forest model.](../../../images/blog10_feature_importance.png)
+
+The top variable was `PAY_0`, the most recent repayment status.
+
+Several bill amounts, including `BILL_AMT3`, `BILL_AMT2`, and `BILL_AMT4`, were also near the top, along with past payment amounts and repayment status.
+
+That seems reasonable to me. How someone has been handling their payments should say something about how they'll handle them next.
+
+Feature importance doesn't show causation, though. It only tells us which variables were useful to this particular model.
+
+## Which Model Would I Choose?
+
+For predicting default risk in this dataset, I'd pick the random forest over logistic regression.
+
+It had higher ROC-AUC and PR-AUC, and it caught more of the customers who actually defaulted.
+
+I wouldn't use it as is for real lending decisions. The data are from 2005, and a 50% threshold may not make sense when missing a default and wrongly flagging a good customer cost different amounts.
+
+A good next step would be to try different thresholds and see how the balance between recall and false positives shifts.
+
+## Conclusion
+
+The main thing I took from this is that higher accuracy doesn't automatically make a model more useful.
+
+The random forest did better than logistic regression, but it still missed many actual defaults. Recent repayment behavior turned out to be especially useful for predicting credit risk.
+
+Machine learning can help find patterns in financial data, but picking the right way to evaluate a model matters as much as picking the algorithm.
+
+## Data and Code
+
+- Data: [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients)
+- Data preparation: `R/blog_post10_data.R`
+- Model training and evaluation: `R/blog_post10_analysis.R`
+- Visualizations: `R/blog_post10_visualization.R`
+
+The analysis uses R with `tidymodels` and `ranger`. The random forest settings were chosen with cross-validation on the training set, and the models were evaluated on a separate test set.
