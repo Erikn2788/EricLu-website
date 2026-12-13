@@ -14,207 +14,158 @@
     "text": "Resume PDF"
   },
   {
-    "objectID": "blog/posts/post4/index.html",
-    "href": "blog/posts/post4/index.html",
-    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
+    "objectID": "blog/posts/post9/index.html",
+    "href": "blog/posts/post9/index.html",
+    "title": "Does Tree Depth Matter for Stock Picking?",
     "section": "",
-    "text": "The federal minimum wage is still $7.25 per hour, the same rate set in July 2009. I knew it had not changed for a long time, but I wanted to see how different that number looks once inflation is taken into account.\nI use monthly FRED data to look at the minimum wage in three ways. First, I plot the nominal federal minimum wage since 1938. Then I adjust it for inflation. Finally, I ask a simpler counterfactual question: if the $7.25 rate from July 2009 had only kept pace with CPI, where would it be now?"
+    "text": "I started with the stock prediction model from class and tried making its trees shallower. Then I went the other way and made them deeper. The shallowest model had the smallest forecast error of the three, and its portfolio finished with the most money. But if all I wanted was a forecast for the next month, I would have been better off guessing a 0% return every time."
   },
   {
-    "objectID": "blog/posts/post4/index.html#introduction",
-    "href": "blog/posts/post4/index.html#introduction",
-    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
-    "section": "",
-    "text": "The federal minimum wage is still $7.25 per hour, the same rate set in July 2009. I knew it had not changed for a long time, but I wanted to see how different that number looks once inflation is taken into account.\nI use monthly FRED data to look at the minimum wage in three ways. First, I plot the nominal federal minimum wage since 1938. Then I adjust it for inflation. Finally, I ask a simpler counterfactual question: if the $7.25 rate from July 2009 had only kept pace with CPI, where would it be now?"
+    "objectID": "blog/posts/post9/index.html#changing-the-tree-depth",
+    "href": "blog/posts/post9/index.html#changing-the-tree-depth",
+    "title": "Does Tree Depth Matter for Stock Picking?",
+    "section": "Changing the tree depth",
+    "text": "Changing the tree depth\nThe original XGBoost model used recent returns, volatility, trading volume, and other price data to predict stock returns about a month ahead. It ranked the stocks by their predicted returns and built a portfolio from the top ten. In the example from the assignment, the portfolio beat SPY, but that was just one backtest.\nThe classroom model used a maximum tree depth of 5. I lowered it to 2 and, as a follow-up, raised it to 8. A deeper tree can split the data more times and pick up more specific patterns. That can help if the patterns repeat. But short-term returns also react to things that aren’t in past prices, like an unexpected earnings report. A pattern that fits the training data may not help with the next month’s returns.\nI kept the inputs, number of trees, and learning rate the same. I used daily prices from Yahoo Finance for the 95 stocks on the classroom list and for SPY. All three models trained on the same 33,725 stock-day observations and were tested on the same 66,595 observations starting in January 2024. I left out any training record whose actual return wasn’t fully known by the end of 2023."
   },
   {
-    "objectID": "blog/posts/post4/index.html#data",
-    "href": "blog/posts/post4/index.html#data",
-    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
+    "objectID": "blog/posts/post9/index.html#could-any-model-beat-a-guess-of-0",
+    "href": "blog/posts/post9/index.html#could-any-model-beat-a-guess-of-0",
+    "title": "Does Tree Depth Matter for Stock Picking?",
+    "section": "Could any model beat a guess of 0%?",
+    "text": "Could any model beat a guess of 0%?\nI measured forecast accuracy by taking the absolute difference between each forecast and the actual return, then averaging those differences. For example, if a model predicts a 2% gain and the stock gains 5%, the error is 3 percentage points.\n\n\n\nForecast\nMean absolute error (percentage points)\n\n\n\n\nXGBoost, depth 2\n6.65\n\n\nClassroom XGBoost, depth 5\n6.87\n\n\nXGBoost, depth 8\n7.02\n\n\nAlways predict a 0% return\n6.48\n\n\n\nCompared with the classroom model, going shallower reduced the average error by 0.22 percentage points. Going deeper increased it by 0.15 percentage points. Still, all three models lost to the same simple guess that each stock would neither gain nor lose value over the forecast period."
+  },
+  {
+    "objectID": "blog/posts/post9/index.html#what-happened-when-i-used-the-forecasts-to-pick-stocks",
+    "href": "blog/posts/post9/index.html#what-happened-when-i-used-the-forecasts-to-pick-stocks",
+    "title": "Does Tree Depth Matter for Stock Picking?",
+    "section": "What happened when I used the forecasts to pick stocks?",
+    "text": "What happened when I used the forecasts to pick stocks?\nEvery 19 trading days, I took each model’s ten highest-ranked stocks and gave more weight to stocks with higher positive forecasts. The three portfolios and SPY used the same holding dates. I assumed a cost of 0.10% per buy or sell. Each model portfolio was sold and rebuilt every period, while SPY was bought at the start and sold at the end.\n\n\n\nGrowth of $1 for three XGBoost portfolios and SPY after assumed trading costs.\n\n\nFigure 1. Growth of $1 after assumed trading costs over 37 holding periods, from January 3, 2024, to October 22, 2026.\nAfter costs, $1 grew to about $2.27 at depth 2, $1.87 at depth 5, and $1.70 at depth 8. SPY finished at $1.68. The 0% forecast isn’t on the chart because it gives every stock the same score and doesn’t tell me which ones to pick.\nA model can get the size of a return wrong and still put the better stock first. If it predicts that A will gain 8% and B will gain 5%, but they actually gain 3% and 1%, both forecasts are off. It still puts A ahead of B. My backtest also depends on how much money each model puts into each stock, so a higher portfolio return doesn’t prove that the model ranked stocks better every time.\nOf the three depths I tried, depth 2 had the lowest forecast error and the highest portfolio return. I’d want to test it on another period before calling it a better model in general. This was one backtest with a fixed stock list, and I didn’t test whether the extra return made up for the risk of holding a concentrated portfolio. The result I’d keep from this experiment is that a model can be useful for picking a portfolio in a backtest even when a flat guess is more accurate at predicting individual returns."
+  },
+  {
+    "objectID": "blog/posts/post9/index.html#data-and-code",
+    "href": "blog/posts/post9/index.html#data-and-code",
+    "title": "Does Tree Depth Matter for Stock Picking?",
+    "section": "Data and code",
+    "text": "Data and code\nDaily price data came from Yahoo Finance through tidyquant. From the project root, run source(\"R/blog_post9_analysis.R\"). The script reads data/raw/blog9_market_data.rds, writes the two result tables to data/derived/, and saves the backtest figure to images/."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html",
+    "href": "blog/posts/post7/index.html",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "",
+    "text": "People in richer countries tend to live longer. I wanted to know whether poorer countries have been catching up.\nLife expectancy has gone up in most of the world, but that alone doesn’t mean the gap between rich and poor countries got smaller. If rich countries improved just as fast, the gap would stay about the same.\nSo I looked at how things changed between 2000 and 2023. I used World Bank data to make an interactive chart in Plotly, then compared countries based on where they started."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#why-i-did-this",
+    "href": "blog/posts/post7/index.html#why-i-did-this",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "",
+    "text": "People in richer countries tend to live longer. I wanted to know whether poorer countries have been catching up.\nLife expectancy has gone up in most of the world, but that alone doesn’t mean the gap between rich and poor countries got smaller. If rich countries improved just as fast, the gap would stay about the same.\nSo I looked at how things changed between 2000 and 2023. I used World Bank data to make an interactive chart in Plotly, then compared countries based on where they started."
+  },
+  {
+    "objectID": "blog/posts/post7/index.html#data",
+    "href": "blog/posts/post7/index.html#data",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
     "section": "Data",
-    "text": "Data\nI downloaded two monthly series directly from FRED using the fredr package: the federal minimum wage (FEDMINNFRWG) and the Consumer Price Index for All Urban Consumers (CPIAUCNS).\nI originally planned to express the real minimum wage in 2025 dollars. While checking the data, I found that the October 2025 CPI observation was missing in the FRED data I downloaded. Rather than use an incomplete year as the base, I switched to 2024, which has all twelve monthly observations.\nThe real minimum wage is calculated as:\n\\[\n\\text{Real Minimum Wage}_t\n=\n\\text{Nominal Minimum Wage}_t\n\\times\n\\frac{\\text{Average CPI in 2024}}{\\text{CPI}_t}\n\\]\nThis puts wages from different years into the same purchasing-power units."
+    "text": "Data\nI downloaded three World Bank indicators:\n\nGDP per capita: adjusted for purchasing power parity (PPP), in constant 2021 international dollars.\nLife expectancy at birth: how many years a newborn would be expected to live if current death rates stayed the same.\nPopulation: used to set the bubble size in the chart.\n\nAfter dropping missing values and regional aggregates, I had 4,721 observations from 199 countries between 2000 and 2023.\nI prepared the data with Python and Pandas and made the interactive chart with Plotly."
   },
   {
-    "objectID": "blog/posts/post4/index.html#how-has-the-nominal-minimum-wage-changed",
-    "href": "blog/posts/post4/index.html#how-has-the-nominal-minimum-wage-changed",
-    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
-    "section": "How Has the Nominal Minimum Wage Changed?",
-    "text": "How Has the Nominal Minimum Wage Changed?\nThe first figure shows the federal minimum wage in current dollars.\n\n\n\n\n\nFederal minimum wage in current dollars, 1938–2026.\n\n\n\n\nThe step pattern is what I would expect from a policy variable. The wage stays fixed for long periods and then jumps when a new federal rate takes effect.\nOne detail I noticed from the monthly data is that the minimum wage was still $6.55 in June 2009 and increased to $7.25 in July. It has remained at $7.25 ever since.\nThat $7.25 line looks flat after 2009, which is exactly why I wanted to adjust it for inflation."
+    "objectID": "blog/posts/post7/index.html#income-and-life-expectancy",
+    "href": "blog/posts/post7/index.html#income-and-life-expectancy",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Income and life expectancy",
+    "text": "Income and life expectancy\nThe chart below puts GDP per capita on the horizontal axis and life expectancy on the vertical axis. Each bubble is a country. Its size shows population and its color shows the region.\n\n\nFigure 1. GDP per capita and life expectancy across countries. Use the slider to switch between selected years from 2000 to 2023.\nHover over a bubble to see the country’s name, income, life expectancy, and population. The year slider shows how the picture shifts over time, and clicking the legend lets you focus on one region.\nGDP is on a log scale because incomes differ so much across countries.\nWith one interactive chart, you can follow individual countries over time without making a separate graph for every year. Overall, richer countries tend to live longer, but countries with similar incomes can still end up in very different places."
   },
   {
-    "objectID": "blog/posts/post4/index.html#what-changes-after-adjusting-for-inflation",
-    "href": "blog/posts/post4/index.html#what-changes-after-adjusting-for-inflation",
-    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
-    "section": "What Changes After Adjusting for Inflation?",
-    "text": "What Changes After Adjusting for Inflation?\nThe second figure shows the same minimum wage after converting it to 2024 dollars.\n\n\n\n\n\nFederal minimum wage adjusted to 2024 dollars.\n\n\n\n\nThe highest real value in the series occurs in February 1968, when the $1.60 federal minimum wage was worth about $14.68 in 2024 dollars.\nAfter that, the real series repeatedly rises when the nominal minimum wage is increased and then falls as prices continue to increase. By August 2026, $7.25 had a real value of only about $6.79 in 2024 dollars.\nWhat surprised me more was that the peak came all the way back in 1968. The nominal wage has gone up since then, but that does not mean workers at the federal minimum wage can buy more with it."
+    "objectID": "blog/posts/post7/index.html#did-poorer-countries-catch-up",
+    "href": "blog/posts/post7/index.html#did-poorer-countries-catch-up",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Did poorer countries catch up?",
+    "text": "Did poorer countries catch up?\nFor a cleaner comparison, I kept the 191 countries with data in both 2000 and 2023.\nI ranked them by GDP per capita in 2000 and took the poorest 47 and the richest 47. The groups stay fixed, even if a country’s income changed later.\n\n\n\nLife expectancy comparison between poorer and richer countries.\n\n\nFigure 2. Average life expectancy in the poorest and richest quarters of countries, classified by GDP per capita in 2000.\nIn 2000, average life expectancy was 55.76 years in the poorer group and 77.13 years in the richer group, a gap of 21.37 years.\nBy 2023, those averages had risen to 65.55 and 81.59 years.\nThe poorer group gained 9.79 years and the richer group gained 4.46 years. So the gap shrank from 21.37 to 16.04 years, a drop of 5.33 years.\nPoorer countries did catch up somewhat, but a big gap is still there.\nThese are simple averages across countries. Each country counts the same, regardless of population."
   },
   {
-    "objectID": "blog/posts/post4/index.html#what-if-7.25-had-kept-up-with-inflation",
-    "href": "blog/posts/post4/index.html#what-if-7.25-had-kept-up-with-inflation",
-    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
-    "section": "What If $7.25 Had Kept Up with Inflation?",
-    "text": "What If $7.25 Had Kept Up with Inflation?\nI then used July 2009 as a starting point and asked what the federal minimum wage would look like if it had increased at the same rate as CPI.\n\\[\n\\text{Inflation-Adjusted Wage}_t\n=\n7.25\n\\times\n\\frac{\\text{CPI}_t}{\\text{CPI}_{July\\ 2009}}\n\\]\n\n\n\n\n\nActual federal minimum wage compared with a CPI-adjusted version of the July 2009 wage.\n\n\n\n\nBoth lines begin at $7.25 in July 2009. After that, the actual federal minimum wage stays flat while the CPI-adjusted line keeps rising.\nBy August 2026, maintaining the purchasing power of the July 2009 wage would require about $11.28 per hour. The actual federal minimum wage was still $7.25.\nI use $11.30 only as a purchasing-power comparison, not as an estimate of what the minimum wage should be."
+    "objectID": "blog/posts/post7/index.html#not-every-country-followed-the-pattern",
+    "href": "blog/posts/post7/index.html#not-every-country-followed-the-pattern",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Not every country followed the pattern",
+    "text": "Not every country followed the pattern\nThe averages hide a lot of variation.\n\n\n\nChanges in life expectancy across countries by GDP per capita in 2000.\n\n\nFigure 3. Life expectancy changes from 2000 to 2023 across 191 countries, plotted against their initial GDP per capita.\nSome countries improved far more than others. Malawi gained 21.18 years, going from 46.17 to 67.35. Rwanda gained almost 20 years.\nNot every country moved forward, though. Life expectancy in the West Bank and Gaza fell by 5.13 years over the same period.\nThe scatterplot shows why group averages only tell part of the story. Countries that started at similar income levels sometimes saw very different changes."
   },
   {
-    "objectID": "blog/posts/post4/index.html#takeaway",
-    "href": "blog/posts/post4/index.html#takeaway",
-    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
-    "section": "Takeaway",
-    "text": "Takeaway\nI already knew the federal minimum wage had been stuck at $7.25 since 2009. What I didn’t expect was how much its purchasing power had fallen. In 2024 dollars it’s now worth less than half of what it was in 1968.\nOne caveat is that I only looked at the federal rate, and plenty of states set a higher one, so this isn’t what every minimum-wage worker actually faces. Next time I’d want to bring state minimums in."
-  },
-  {
-    "objectID": "blog/posts/post4/index.html#source",
-    "href": "blog/posts/post4/index.html#source",
-    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
-    "section": "Source",
-    "text": "Source\nFederal Reserve Bank of St. Louis, FRED.\nThe data were downloaded directly in R using the fredr package.\nSeries used:\n\nFederal Minimum Hourly Wage (FEDMINNFRWG)\nConsumer Price Index for All Urban Consumers (CPIAUCNS)"
-  },
-  {
-    "objectID": "blog/posts/post2/index.html",
-    "href": "blog/posts/post2/index.html",
-    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
-    "section": "",
-    "text": "There are a lot of things someone interested in data or AI could spend time learning. Python and SQL are obvious examples, but there are also cloud platforms, databases, machine learning libraries, and newer tools related to LLMs.\nInstead of looking at another list of “top skills,” I wanted to see what employers were actually mentioning in job posts.\nMy question was:\nI used R and rvest to scrape the September 2026 Hacker News “Who is hiring?” thread."
-  },
-  {
-    "objectID": "blog/posts/post2/index.html#getting-the-data",
-    "href": "blog/posts/post2/index.html#getting-the-data",
-    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
-    "section": "Getting the Data",
-    "text": "Getting the Data\nThe Hacker News thread works well for this because the job posts are available directly on the webpage and do not require a login.\nI first downloaded the page and saved a copy of the HTML.\n\nlibrary(rvest)\nlibrary(here)\nlibrary(xml2)\n\nhn_url &lt;- \"https://news.ycombinator.com/item?id=49522897\"\n\npage &lt;- read_html(hn_url)\n\nraw_html_file &lt;- here(\n  \"data\",\n  \"raw\",\n  \"hn_who_is_hiring_sep2026.html\"\n)\n\nxml2::write_html(\n  page,\n  raw_html_file\n)\n\nSaving the HTML was useful because I could keep working with the same version of the page instead of downloading it again every time I ran the code.\nI then selected the comment rows from the page.\n\ncomment_rows &lt;- page |&gt;\n  html_elements(\"tr.athing.comtr\")\n\nHacker News includes both original job posts and replies underneath them. I used the comment indentation level to remove the replies and keep only the top-level posts.\nAfter doing that, I had 261 hiring posts.\nOne thing to keep in mind is that one post can advertise more than one position. Because of that, I treat each company post as one observation rather than each individual job opening."
-  },
-  {
-    "objectID": "blog/posts/post2/index.html#finding-data-ai-and-ml-jobs",
-    "href": "blog/posts/post2/index.html#finding-data-ai-and-ml-jobs",
-    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
-    "section": "Finding Data, AI, and ML Jobs",
-    "text": "Finding Data, AI, and ML Jobs\nMy first idea was to search the entire job description for words such as “AI,” “data,” and “machine learning.” The problem is that this can include posts that are not actually hiring for those types of roles.\nFor example, a company could mention AI when describing its product but only be hiring a general software engineer.\nTo make the filter more specific, I only looked at the first 350 characters of each post. The beginning usually contains the company name and the positions being advertised.\nI then searched that section for titles such as Data Scientist, Data Engineer, Data Analyst, Machine Learning Engineer, AI Engineer, and Research Scientist.\n\njobs_raw &lt;- jobs_raw |&gt;\n  mutate(\n    role_zone = str_sub(text, 1, 350)\n  )\n\ndata_jobs &lt;- jobs_raw |&gt;\n  filter(\n    str_detect(\n      role_zone,\n      data_role_pattern\n    )\n  )\n\nThis left me with 39 Data, AI, or ML-related hiring posts out of the original 261.\nThe filtering was done automatically using the same rule for every post."
-  },
-  {
-    "objectID": "blog/posts/post2/index.html#which-technologies-show-up-most",
-    "href": "blog/posts/post2/index.html#which-technologies-show-up-most",
-    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
-    "section": "Which Technologies Show Up Most?",
-    "text": "Which Technologies Show Up Most?\nFor those posts, I searched the full text for a set of technologies such as Python, SQL, AWS, GCP, PostgreSQL, Docker, Kubernetes, PyTorch, and LLMs.\nI counted each technology only once per post. So if one company mentioned Python several times, it still only counted as one Python observation.\nHere is what I found:\n\n\n\n\n\nTechnologies mentioned most often in Data, AI, and ML-related Hacker News hiring posts.\n\n\n\n\nPython stands out pretty clearly. It appeared in 19 of the 39 posts, or about 48.7%.\nLLMs were second at about 35.9%.\nGCP, PostgreSQL, and PyTorch each appeared in about 12.8% of the posts.\nOne result I did not expect was SQL. The exact word “SQL” only appeared in about 7.7% of the posts.\nThat does not mean SQL is unimportant. Some companies listed PostgreSQL or Snowflake instead of explicitly writing “SQL.” I kept them separate because I wanted the results to reflect what was actually written in the posts."
-  },
-  {
-    "objectID": "blog/posts/post2/index.html#what-i-would-learn-first",
-    "href": "blog/posts/post2/index.html#what-i-would-learn-first",
-    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
-    "section": "What I Would Learn First",
-    "text": "What I Would Learn First\nIf I were using these results to decide what to study, Python would be the easiest place to start. It showed up in almost half of the relevant posts and can be used across data science, machine learning, and data engineering.\nThe number of LLM mentions also stood out to me. More than one-third of the posts mentioned LLM-related technology, which shows how common it has become in this particular group of tech companies.\nAfter Python, I would probably focus on a mix of database and cloud skills rather than trying to learn every machine learning library at once. PostgreSQL, GCP, AWS, and Azure all appeared in the sample.\nFor someone more interested in AI and machine learning specifically, PyTorch and experience working with LLMs also seem useful based on these postings."
-  },
-  {
-    "objectID": "blog/posts/post2/index.html#limitations",
-    "href": "blog/posts/post2/index.html#limitations",
-    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
+    "objectID": "blog/posts/post7/index.html#limitations",
+    "href": "blog/posts/post7/index.html#limitations",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
     "section": "Limitations",
-    "text": "Limitations\nThis is a fairly small sample. It only uses one month of Hacker News job posts, and Hacker News has a lot of startups and technology companies. The results should not be treated as a picture of the entire job market.\nThe posts also come from different countries, so this is not specifically a study of U.S. employers.\nAnother limitation is that a technology appearing in a post does not always mean it is required. Sometimes companies describe their current tech stack even when they are not asking applicants to already know every tool.\nFinally, my filter depends on specific job titles. A relevant job with an unusual title could be missed."
+    "text": "Limitations\n\nIncome and life expectancy move together, but that doesn’t mean income alone makes people live longer. Health care, education, conflict, and other factors matter too.\nI grouped countries by their GDP per capita in 2000. Defining “poorer” and “richer” another way could change the results.\nThe group comparison only includes countries with data in both 2000 and 2023, and every country gets equal weight regardless of population."
   },
   {
-    "objectID": "blog/posts/post2/index.html#takeaway",
-    "href": "blog/posts/post2/index.html#takeaway",
-    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
-    "section": "Takeaway",
-    "text": "Takeaway\nFor this Hacker News sample, Python was by far the most commonly mentioned technology in Data, AI, and ML-related hiring posts. LLMs also appeared surprisingly often, while cloud platforms, databases, and machine learning tools showed up across a smaller share of posts.\nThe main thing I took from this is that looking directly at job postings can be more useful than relying on generic lists of “skills you need.” It gives a more concrete idea of what companies are actually mentioning right now."
+    "objectID": "blog/posts/post7/index.html#takeaways",
+    "href": "blog/posts/post7/index.html#takeaways",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Takeaways",
+    "text": "Takeaways\nBetween 2000 and 2023, poorer countries made real progress in catching up. They gained more years on average, and the gap shrank by more than five years.\nStill, there was about a 16-year gap in 2023.\nPlotly was useful for moving between the big picture and individual countries. The static figures then let me check whether what I saw in the interactive chart actually held up in the group averages."
   },
   {
-    "objectID": "blog/posts/post2/index.html#source",
-    "href": "blog/posts/post2/index.html#source",
-    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
-    "section": "Source",
-    "text": "Source\nHacker News, Ask HN: Who is hiring? (September 2026)."
+    "objectID": "blog/posts/post7/index.html#data-sources-and-code",
+    "href": "blog/posts/post7/index.html#data-sources-and-code",
+    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
+    "section": "Data Sources and Code",
+    "text": "Data Sources and Code\n\nWorld Bank — World Development Indicators\nWorld Bank API Documentation\n\nThe analysis uses Python, Pandas, Requests, Plotly, and Matplotlib.\n\npython/blog_post7_analysis.py downloads and prepares the data.\npython/blog_post7_plot.py creates the interactive Plotly chart.\npython/blog_post7_findings.py calculates the income-group comparisons.\npython/blog_post7_figures.py makes the two static figures.\n\nThe cleaned data and summary results are saved in data/derived/."
   },
   {
-    "objectID": "blog/index.html",
-    "href": "blog/index.html",
-    "title": "Blog",
+    "objectID": "blog/posts/post5/index.html",
+    "href": "blog/posts/post5/index.html",
+    "title": "Where Is Poverty Concentrated in Pennsylvania?",
     "section": "",
-    "text": "Can Past Payment Behavior Predict Credit Card Default?\n\n\nComparing logistic regression and random forests to predict credit card default.\n\n\n\n\n\nDec 7, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDoes Tree Depth Matter for Stock Picking?\n\n\nI tested three tree depths in our classroom XGBoost model and compared their forecasts and portfolio returns.\n\n\n\n\n\nNov 15, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDoes a 95% Confidence Interval Really Contain the Truth 95% of the Time?\n\n\nUsing Python simulations to understand bootstrap confidence intervals and hypothesis testing.\n\n\n\n\n\nNov 2, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDid Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?\n\n\nExploring income and life expectancy using World Bank data and Plotly.\n\n\n\n\n\nOct 26, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nMatching Generations with SQL: How Much Does Income Persist Across Generations?\n\n\nUsing Python and SQL to study intergenerational earnings mobility with NLSY data.\n\n\n\n\n\nOct 23, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhere Is Poverty Concentrated in Pennsylvania?\n\n\nExploring county-level poverty rates across Pennsylvania using Census data and Python.\n\n\n\n\n\nOct 19, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Much Has the Federal Minimum Wage Lost in Purchasing Power?\n\n\n\n\n\n\n\n\nOct 5, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Unequal Was the COVID-19 Unemployment Shock Across Education Groups?\n\n\n\n\n\n\n\n\nSep 28, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Skills Show Up Most in Data, AI, and ML Jobs?\n\n\n\n\n\n\n\n\nSep 20, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Does a p-Value Really Mean?\n\n\nUnderstanding p-values through a simple coin-flipping experiment.\n\n\n\n\n\nSep 9, 2026\n\n\n\n\n\nNo matching items"
+    "text": "Pennsylvania has two big cities, a ring of wealthy suburbs, and a lot of small towns and farmland in between. I wanted to see which of the state’s 67 counties have the highest poverty rates, and in particular whether poverty here is mostly a big-city thing."
   },
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
+    "objectID": "blog/posts/post5/index.html#why-i-looked-at-this",
+    "href": "blog/posts/post5/index.html#why-i-looked-at-this",
+    "title": "Where Is Poverty Concentrated in Pennsylvania?",
     "section": "",
-    "text": "About this site\n\n1 + 1\n\n[1] 2"
+    "text": "Pennsylvania has two big cities, a ring of wealthy suburbs, and a lot of small towns and farmland in between. I wanted to see which of the state’s 67 counties have the highest poverty rates, and in particular whether poverty here is mostly a big-city thing."
   },
   {
-    "objectID": "bio.html",
-    "href": "bio.html",
-    "title": "About Me",
-    "section": "",
-    "text": "I am a Master’s student in Applied Economics and Data Science at the University of Pennsylvania. I received my B.S. in Accounting, Finance, and Economics from The Pennsylvania State University.\nMy research interests include applied economics, econometrics, industrial organization, price measurement, and consumer behavior. I am particularly interested in using large-scale datasets and quantitative methods to study empirical economic questions."
+    "objectID": "blog/posts/post5/index.html#data",
+    "href": "blog/posts/post5/index.html#data",
+    "title": "Where Is Poverty Concentrated in Pennsylvania?",
+    "section": "Data",
+    "text": "Data\nI used the 2024 American Community Survey (ACS) 5-year estimates, which pool survey responses from 2020 to 2024. The 1-year estimates only cover counties with at least 65,000 people, so the 5-year version is the only way to get numbers for every county. The trade-off is that these numbers describe the whole 2020–2024 period, not 2024 by itself.\nFrom ACS table B17001 I pulled two variables:\n\nB17001_001E: people whose poverty status is determined\nB17001_002E: people below the poverty line\n\nThe poverty rate is just the second divided by the first, times 100.\nI got the data from the Census API and joined it to the Census Bureau’s county boundary file on GEOID. All 67 counties matched. The map and bar chart were made with GeoPandas and Matplotlib."
   },
   {
-    "objectID": "bio.html#education",
-    "href": "bio.html#education",
-    "title": "About Me",
-    "section": "Education",
-    "text": "Education\nUniversity of Pennsylvania\nMaster of Applied Economics and Data Science\nExpected December 2027\nThe Pennsylvania State University\nB.S. in Accounting, Finance, and Economics\n2026"
+    "objectID": "blog/posts/post5/index.html#the-map",
+    "href": "blog/posts/post5/index.html#the-map",
+    "title": "Where Is Poverty Concentrated in Pennsylvania?",
+    "section": "The map",
+    "text": "The map\n\n\n\nPoverty rates across Pennsylvania counties. Darker colors indicate higher poverty rates. Source: U.S. Census Bureau, 2024 ACS 5-year estimates.\n\n\nFigure 1. County-level poverty rates in Pennsylvania.\nPhiladelphia stands out right away at 21.4%. The suburban counties next to it look completely different: Chester, Bucks, and Montgomery are all under 7%.\nBut Philadelphia isn’t the only dark spot. Several counties in central and western Pennsylvania also have fairly high rates, and there’s no clean east-west split. Neighboring counties often end up with quite different numbers."
   },
   {
-    "objectID": "bio.html#research-interests",
-    "href": "bio.html#research-interests",
-    "title": "About Me",
-    "section": "Research Interests",
-    "text": "Research Interests\n\nApplied Economics\nEconometrics\nIndustrial Organization\nPrice Measurement\nConsumer Behavior\nData Analysis"
+    "objectID": "blog/posts/post5/index.html#highest-and-lowest-counties",
+    "href": "blog/posts/post5/index.html#highest-and-lowest-counties",
+    "title": "Where Is Poverty Concentrated in Pennsylvania?",
+    "section": "Highest and lowest counties",
+    "text": "Highest and lowest counties\n\n\n\nThe ten counties with the highest and lowest poverty rates in Pennsylvania. Source: U.S. Census Bureau, 2024 ACS 5-year estimates.\n\n\nFigure 2. The ten highest and ten lowest county poverty rates in Pennsylvania.\nAt the top are Philadelphia (21.4%), Fayette (16.8%), Centre (16.3%), and Mifflin (16.2%). At the bottom are Chester (6.0%), Bucks (6.1%), and Montgomery (6.5%).\nThe gap between Philadelphia and Chester County is 15.4 percentage points. Philadelphia’s rate is more than three times Chester’s, and the two are part of the same metro area.\nCentre County comes with a caveat. It’s home to Penn State, and college students living off campus usually report little income, which probably pushes the county’s rate up. So a high number there doesn’t mean the same thing as a high number in Fayette.\nPut together, the rankings don’t fit a simple “poor rural, rich urban” story. The poorest county is the state’s biggest city, the least poor are its own suburbs, and smaller counties like Fayette and Mifflin are near the top too."
   },
   {
-    "objectID": "bio.html#technical-skills",
-    "href": "bio.html#technical-skills",
-    "title": "About Me",
-    "section": "Technical Skills",
-    "text": "Technical Skills\n\nR\nPython\nStata\nSQL\nExcel / VBA"
+    "objectID": "blog/posts/post5/index.html#whats-behind-the-differences",
+    "href": "blog/posts/post5/index.html#whats-behind-the-differences",
+    "title": "Where Is Poverty Concentrated in Pennsylvania?",
+    "section": "What’s behind the differences?",
+    "text": "What’s behind the differences?\nI can’t answer that with this data. Industry mix, access to jobs, housing costs, and who lives where all likely play a role. Philadelphia and its suburbs share one regional job market but have very different poverty rates, which makes me suspect that where people live matters as much as where the jobs are. That’s a guess, though. Testing it would take data on employment, education, demographics, and housing.\nIt’s also worth remembering that each county gets a single number. A county with a low overall rate can still have neighborhoods where poverty is common, and not every part of a high-poverty county is equally affected. Tract-level data would show much more of that variation."
   },
   {
-    "objectID": "bio.html#career-goals",
-    "href": "bio.html#career-goals",
-    "title": "About Me",
-    "section": "Career Goals",
-    "text": "Career Goals\nI plan to pursue doctoral study in Economics or Finance and continue developing my interests in empirical economic research."
+    "objectID": "blog/posts/post5/index.html#wrapping-up",
+    "href": "blog/posts/post5/index.html#wrapping-up",
+    "title": "Where Is Poverty Concentrated in Pennsylvania?",
+    "section": "Wrapping up",
+    "text": "Wrapping up\nPoverty in Pennsylvania doesn’t split neatly into urban and rural. Philadelphia has the highest rate, its suburbs have the lowest, and several smaller counties farther west rank high as well. The part I didn’t expect was how big the gaps are between counties that sit right next to each other, especially in the southeast corner of the state. I’d like to come back to this with tract-level data to see what’s happening inside these counties."
   },
   {
-    "objectID": "blog/posts/post1/Untitled.html",
-    "href": "blog/posts/post1/Untitled.html",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "",
-    "text": "Research papers often report results like “p = 0.035,” and anything below 0.05 is usually called “statistically significant.” It’s tempting to read p = 0.035 as “there’s only a 3.5% chance this result is a fluke,” or “a 3.5% chance the null hypothesis is true.”\nThat reading is backwards. The p-value is the chance of seeing data this extreme if we assume the null hypothesis is true. It never gives the chance that the hypothesis itself is true. The two sound almost the same, which is exactly why the p-value is easy to misread.\nI see p-values in almost every regression table in my economics courses, and I wasn’t fully clear on this difference myself. In this post I use one simple example, flipping a coin, to show what a p-value measures, why the natural reading flips it around, and where the 0.05 cutoff came from."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#a-coin-example",
-    "href": "blog/posts/post1/Untitled.html#a-coin-example",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "A Coin Example",
-    "text": "A Coin Example\nImagine that we want to determine whether a coin is fair. Our null hypothesis is\n[ H_0: p = 0.5, ]\nwhere (p) is the probability of getting heads.\nNow suppose we flip the coin 20 times and observe 18 heads. If the coin is actually fair, the probability of getting 18 or more heads is only about 0.02%.\nThat makes 18 heads look very unusual under the assumption that the coin is fair.\nThe p-value captures exactly this idea. It asks:\n\nIf the coin really were fair, how likely would it be to observe a result this extreme or even more extreme?\n\nIf we are doing a two-sided test, we would also count outcomes that are equally extreme in the opposite direction, such as getting 2 or fewer heads.\nA very small p-value therefore suggests that the observed data are difficult to reconcile with the null hypothesis.\nHowever, even a very small p-value does not prove that the null hypothesis is false. It only tells us that the data would be unusual if the null hypothesis were true."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#what-a-p-value-does-not-mean",
-    "href": "blog/posts/post1/Untitled.html#what-a-p-value-does-not-mean",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "What a p-Value Does Not Mean",
-    "text": "What a p-Value Does Not Mean\nA p-value is often misinterpreted. In particular, it does not mean:\n\nthe probability that the null hypothesis is true;\nthe probability that the result happened “by chance”;\nthe size or importance of an effect;\nthe probability that the study will replicate.\n\nFor example, a statistically significant result can still have a very small economic effect. With a sufficiently large sample, even a tiny difference can produce a small p-value."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#what-does-0.05-mean",
-    "href": "blog/posts/post1/Untitled.html#what-does-0.05-mean",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "What Does 0.05 Mean?",
-    "text": "What Does 0.05 Mean?\nA common convention is to call a result “statistically significant” when the p-value is below 0.05. This cutoff is useful as a rule of thumb, but it is not a magical boundary between truth and falsehood.\nA p-value of 0.049 and a p-value of 0.051 represent almost the same amount of evidence, even though one may be labeled statistically significant and the other may not.\nThis is why researchers should not focus only on whether a p-value crosses the 0.05 threshold. Effect sizes, confidence intervals, sample size, and the economic meaning of the result also matter."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#why-the-concept-feels-unintuitive",
-    "href": "blog/posts/post1/Untitled.html#why-the-concept-feels-unintuitive",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "Why the Concept Feels Unintuitive",
-    "text": "Why the Concept Feels Unintuitive\nThe p-value is easy to misunderstand because people naturally want to ask:\n\n“Given the data, how likely is my hypothesis to be true?”\n\nBut the p-value asks the reverse question:\n\n“Assuming my hypothesis is true, how unusual are these data?”\n\nThat reversal in conditioning is the main reason the concept is unintuitive."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#the-main-takeaway",
-    "href": "blog/posts/post1/Untitled.html#the-main-takeaway",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "The Main Takeaway",
-    "text": "The Main Takeaway\nThe easiest way to remember the meaning of a p-value is:\n\nA p-value measures how surprising the data are under the null hypothesis.\n\nIt does not measure the probability that the null hypothesis itself is true.\nA p-value is therefore one piece of evidence about how well the data fit a hypothesis, not a direct probability that the hypothesis is right or wrong."
+    "objectID": "blog/posts/post5/index.html#data-sources-and-code",
+    "href": "blog/posts/post5/index.html#data-sources-and-code",
+    "title": "Where Is Poverty Concentrated in Pennsylvania?",
+    "section": "Data Sources and Code",
+    "text": "Data Sources and Code\n\nU.S. Census Bureau — American Community Survey\n2024 ACS 5-Year Estimates — Poverty Status Table B17001\nU.S. Census Bureau — 2024 County Boundary Files\n\nThe analysis was done in Python using Pandas, GeoPandas, Requests, and Matplotlib. The data cleaning, county matching, and figures can be reproduced with python/blog_post5_analysis.py in my GitHub repo. You’ll need a free Census API key to pull the data."
   },
   {
     "objectID": "blog/posts/post3/Index.html",
@@ -266,368 +217,74 @@
     "text": "Conclusion\nThe CPS data show that the COVID-19 unemployment shock was very unequal across education groups.\nWorkers with less education had higher unemployment even before the pandemic, but the differences became much larger during the spring of 2020. In April 2020, unemployment exceeded 20% among workers without a high school diploma, compared with less than 8% among workers with a bachelor’s degree or higher.\nThe age comparison shows that this was not just a pattern among younger workers. Across age groups, workers with more education generally experienced a smaller increase in unemployment.\nThese results are descriptive, so they do not mean that education itself caused the difference. Education is related to many other characteristics, including occupation, industry, and the ability to work remotely. Still, the CPS data make one point clear: the employment effects of the COVID-19 shock were far from evenly distributed.\nSource: IPUMS Current Population Survey (CPS). Population estimates use CPS sampling weights."
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Eric Lu",
+    "objectID": "blog/posts/post11/index.html",
+    "href": "blog/posts/post11/index.html",
+    "title": "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis",
     "section": "",
-    "text": "Eric Lu\nUniversity of Pennsylvaina\nWelcome to my personal website.\n\nQuick Links"
+    "text": "When the Federal Reserve raises interest rates, the usual expectation is that economic activity slows and inflation falls. But how fast does that happen, and can we actually pull the effect of monetary policy out of historical data?\nIn this post I use a Bayesian structural vector autoregression, or SVAR, to look at how U.S. industrial production and inflation respond to an unexpected increase in the federal funds rate.\nThe results weren’t what I expected, especially for inflation."
   },
   {
-    "objectID": "blog/posts/post5/index.html",
-    "href": "blog/posts/post5/index.html",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
+    "objectID": "blog/posts/post11/index.html#introduction",
+    "href": "blog/posts/post11/index.html#introduction",
+    "title": "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis",
     "section": "",
-    "text": "Pennsylvania has two big cities, a ring of wealthy suburbs, and a lot of small towns and farmland in between. I wanted to see which of the state’s 67 counties have the highest poverty rates, and in particular whether poverty here is mostly a big-city thing."
+    "text": "When the Federal Reserve raises interest rates, the usual expectation is that economic activity slows and inflation falls. But how fast does that happen, and can we actually pull the effect of monetary policy out of historical data?\nIn this post I use a Bayesian structural vector autoregression, or SVAR, to look at how U.S. industrial production and inflation respond to an unexpected increase in the federal funds rate.\nThe results weren’t what I expected, especially for inflation."
   },
   {
-    "objectID": "blog/posts/post5/index.html#introduction",
-    "href": "blog/posts/post5/index.html#introduction",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "",
-    "text": "Pennsylvania is home to large cities, suburban communities, small towns, and rural areas. Although these places belong to the same state, their economic conditions can be quite different.\nI was interested in whether poverty in Pennsylvania is mainly an urban problem or whether it is also common in less populated areas. To explore this question, I used county-level poverty data and geographic boundaries from the U.S. Census Bureau.\nThe goal is to understand where poverty rates are higher or lower across the state’s 67 counties and what these differences might tell us about local economic conditions."
+    "objectID": "blog/posts/post11/index.html#the-data",
+    "href": "blog/posts/post11/index.html#the-data",
+    "title": "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis",
+    "section": "The Data",
+    "text": "The Data\nI downloaded three monthly series from FRED:\n\nIndustrial production, INDPRO: a measure of economic activity.\nConsumer Price Index, CPIAUCSL: used to calculate monthly inflation.\nFederal funds rate, FEDFUNDS: a measure of short-term interest rates.\n\nThe sample runs from January 1990 to December 2019, which gives 360 monthly observations.\nI turned industrial production and CPI into monthly log growth rates in percent, and left the federal funds rate in percentage points.\n\n\n\nU.S. macroeconomic indicators from 1990 to 2019."
   },
   {
-    "objectID": "blog/posts/post5/index.html#data-and-methods",
-    "href": "blog/posts/post5/index.html#data-and-methods",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "Data and Methods",
-    "text": "Data and Methods\nI used the 2024 American Community Survey (ACS) 5-year estimates, which combine survey information collected from 2020 through 2024. I chose the five-year estimates because they provide data for every county in Pennsylvania, including counties with relatively small populations. These estimates describe the five-year period rather than poverty in 2024 alone.\nThe data come from ACS table B17001. I used two variables:\n\nB17001_001E: Total population for whom poverty status is determined\nB17001_002E: Population below the poverty line\n\nThe poverty rate is calculated by dividing the number of people below the poverty line by the population for whom poverty status is determined, then multiplying by 100.\nI downloaded the data through the Census API and used county boundary files from the Census Bureau. Using Python, I matched the poverty data to the geographic data by county GEOID. All 67 counties were successfully matched.\nI then used GeoPandas and Matplotlib to create a map and a comparison chart."
+    "objectID": "blog/posts/post11/index.html#why-use-an-svar",
+    "href": "blog/posts/post11/index.html#why-use-an-svar",
+    "title": "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis",
+    "section": "Why Use an SVAR?",
+    "text": "Why Use an SVAR?\nA regular vector autoregression, or VAR, uses past values of several variables to explain how they move together over time.\nThe problem is that a regular VAR can’t directly pick out an unexpected monetary policy shock.\nFor example, the Fed might raise rates because it expects inflation to go up. If rates and inflation then rise together, that doesn’t mean the higher rates caused the higher inflation.\nTo deal with this, I used an SVAR with Cholesky identification, ordering the variables like this:\nIndustrial Production Growth → Inflation → Federal Funds Rate\nThis ordering assumes that an unexpected rate shock can’t affect industrial production growth or inflation in the same month, though both can respond in later months.\nThat’s an assumption I’m making to identify the shock, not an established economic fact."
   },
   {
-    "objectID": "blog/posts/post5/index.html#mapping-poverty-in-pennsylvania",
-    "href": "blog/posts/post5/index.html#mapping-poverty-in-pennsylvania",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "Mapping Poverty in Pennsylvania",
-    "text": "Mapping Poverty in Pennsylvania\n\n\n\nPoverty rates across Pennsylvania counties. Darker colors indicate higher poverty rates. Source: U.S. Census Bureau, 2024 ACS 5-year estimates.\n\n\nFigure 1. County-level poverty rates in Pennsylvania.\nThe map shows that poverty is not evenly distributed across Pennsylvania. Some counties have much higher poverty rates than their neighbors, and there is no simple east-to-west pattern.\nOne noticeable example is Philadelphia, which has a poverty rate of 21.4%. This is much higher than the rates in nearby suburban counties. Chester, Bucks, and Montgomery counties all have poverty rates below 7%.\nHowever, higher poverty rates are not limited to Philadelphia. Several counties in central and western Pennsylvania also have relatively high rates. This suggests that poverty is not exclusively an urban issue.\nAnother interesting observation is that geographic proximity does not necessarily mean similar economic conditions. Counties located near one another can have very different poverty rates."
+    "objectID": "blog/posts/post11/index.html#bayesian-estimation-and-mcmc",
+    "href": "blog/posts/post11/index.html#bayesian-estimation-and-mcmc",
+    "title": "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis",
+    "section": "Bayesian Estimation and MCMC",
+    "text": "Bayesian Estimation and MCMC\nInstead of estimating the VAR with a single set of coefficients, I used a Bayesian approach.\nIn Bayesian estimation, the prior is what we assume about the parameters before seeing the data. The likelihood measures how well different parameter values fit the data. Putting the two together gives the posterior distribution.\nI used a Normal-Inverse-Wishart prior and Gibbs sampling to draw from the posterior. The model includes two lags of each variable.\nI ran three MCMC chains, each with 750 burn-in iterations and 1,000 kept draws, for 3,000 posterior draws in total.\nTo check convergence, I looked at trace plots, R-hat statistics, and effective sample sizes.\n\n\n\nMCMC trace plots for selected VAR parameters.\n\n\nFor the four parameters I monitored, R-hat was about 1.00, and the effective sample sizes ranged from about 2,833 to 3,000.\nI also checked whether each estimated VAR system was stable. Of the 3,000 posterior draws, 2,955, or 98.5%, were stable.\nI used the stable draws for the main impulse response analysis. When I compared those results with the ones from all 3,000 draws, there was very little difference.\nThese checks look good, but they don’t guarantee that every parameter has fully converged."
   },
   {
-    "objectID": "blog/posts/post5/index.html#comparing-counties-with-high-and-low-poverty-rates",
-    "href": "blog/posts/post5/index.html#comparing-counties-with-high-and-low-poverty-rates",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "Comparing Counties with High and Low Poverty Rates",
-    "text": "Comparing Counties with High and Low Poverty Rates\n\n\n\nThe ten counties with the highest and lowest poverty rates in Pennsylvania. Source: U.S. Census Bureau, 2024 ACS 5-year estimates.\n\n\nFigure 2. The ten highest and ten lowest county poverty rates in Pennsylvania.\nThe second figure makes these differences easier to compare.\nPhiladelphia has the highest poverty rate at 21.4%, followed by Fayette County at 16.8% and Centre County at 16.3%. Mifflin County is also relatively high at 16.2%.\nAt the other end, Chester County has the lowest poverty rate at 6.0%, followed by Bucks County at 6.1% and Montgomery County at 6.5%.\nThe difference between Philadelphia and Chester County is 15.4 percentage points. Philadelphia’s poverty rate is more than three times Chester County’s, even though the two counties are in the same metropolitan region.\nI also found Centre County interesting. It includes State College and Penn State University, so the large student population may affect how we interpret its poverty rate. A county’s poverty rate does not necessarily tell us whether most residents face the same economic circumstances.\nThe rankings also show that we cannot simply divide Pennsylvania into wealthy urban areas and poorer rural areas. Philadelphia has the highest poverty rate, while several suburban counties have some of the lowest rates. At the same time, counties outside major metropolitan areas also appear among those with high poverty rates."
+    "objectID": "blog/posts/post11/index.html#impulse-response-results",
+    "href": "blog/posts/post11/index.html#impulse-response-results",
+    "title": "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis",
+    "section": "Impulse Response Results",
+    "text": "Impulse Response Results\nI calculated posterior impulse responses to an unexpected monetary policy shock that raises the federal funds rate by one percentage point on impact.\nThe figure shows the median response and pointwise 90% credible intervals over the next 24 months.\n\n\n\nPosterior impulse responses to an unexpected one-percentage-point interest rate increase.\n\n\nThe interest rate stayed high for a long time. After 12 months, the median response was still about 0.63 percentage points, and after 24 months it was around 0.51.\nThe response of industrial production growth was small. At three months, the median response was about 0.035 percentage points, but the 90% credible interval included zero.\nThe intervals also included zero at 6, 12, and 24 months, so the model doesn’t give clear evidence that industrial production growth fell at any of these horizons.\nInflation was the surprise.\nInstead of falling, monthly inflation went up. Three months after the shock, the median response was about 0.021 percentage points. After 12 months, it was still positive at about 0.013.\nAt 3, 6, 12, and 24 months, the 90% credible intervals for inflation sat entirely above zero.\nDropping the unstable draws barely changed any of these results."
   },
   {
-    "objectID": "blog/posts/post5/index.html#what-do-these-patterns-tell-us",
-    "href": "blog/posts/post5/index.html#what-do-these-patterns-tell-us",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "What Do These Patterns Tell Us?",
-    "text": "What Do These Patterns Tell Us?\nOne possible explanation for these differences is that counties have different employment opportunities, industries, housing markets, and population characteristics. These factors may influence local economic conditions.\nFor example, Philadelphia and its surrounding suburban counties are connected through the same regional economy, yet their poverty rates differ substantially. This raises questions about how income, employment opportunities, and residential patterns vary within metropolitan areas.\nHowever, the maps alone cannot explain why these differences exist. We would need additional data on employment, education, demographics, and housing to investigate the possible causes.\nThere is also an important limitation to county-level maps: each county is represented by a single average poverty rate. A county with a relatively low poverty rate can still contain neighborhoods where poverty is widespread. Similarly, a county with a high poverty rate does not mean every community within it is equally affected.\nBecause of this, county-level maps are useful for identifying broad geographic patterns, but they do not capture all the economic differences within counties."
+    "objectID": "blog/posts/post11/index.html#the-price-puzzle",
+    "href": "blog/posts/post11/index.html#the-price-puzzle",
+    "title": "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis",
+    "section": "The Price Puzzle",
+    "text": "The Price Puzzle\nI expected higher interest rates to lower inflation, so this result caught me off guard.\nIt turns out similar findings show up in other VAR studies of monetary policy. Economists call this the price puzzle.\nOne possible explanation is that the Fed raises rates when it expects inflation to rise. If the model doesn’t have enough information about inflation expectations or other economic conditions, it can’t fully separate a true policy shock from the Fed reacting to the economy.\nMy model has only three variables and uses one particular Cholesky ordering. Adding more indicators, changing the identification assumptions, or using a different sample period could change the results.\nThe sample also includes the financial crisis and the years when rates were near zero, which may make a simple linear VAR a poor fit.\nSo I wouldn’t read the positive inflation response as proof that raising interest rates causes inflation."
   },
   {
-    "objectID": "blog/posts/post5/index.html#conclusion",
-    "href": "blog/posts/post5/index.html#conclusion",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
+    "objectID": "blog/posts/post11/index.html#conclusion",
+    "href": "blog/posts/post11/index.html#conclusion",
+    "title": "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis",
     "section": "Conclusion",
-    "text": "Conclusion\nThe main takeaway from this analysis is that poverty in Pennsylvania cannot be explained by a simple urban-versus-rural distinction.\nPhiladelphia has the highest county poverty rate, but several less populated counties also experience relatively high poverty rates. Meanwhile, some of Philadelphia’s neighboring suburban counties have among the lowest rates in the state.\nWhat surprised me most was how different poverty rates could be between nearby counties, especially within southeastern Pennsylvania.\nThis analysis shows how geographic data can help identify economic differences that might be less obvious in a regular data table. It also raises questions about the local factors behind these patterns, which would be interesting to explore with more detailed data."
+    "text": "Conclusion\nThis project showed me why identifying monetary policy shocks is hard.\nThe MCMC diagnostics looked good, and leaving out the unstable draws didn’t really change the results.\nThe model found a persistent interest rate response, an unclear effect on industrial production growth, and a positive inflation response.\nMy main takeaway is that Bayesian methods help measure uncertainty, but they don’t automatically solve the problem of identifying cause and effect. The assumptions behind the SVAR matter just as much as how it’s estimated."
   },
   {
-    "objectID": "blog/posts/post5/index.html#data-sources-and-code",
-    "href": "blog/posts/post5/index.html#data-sources-and-code",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "Data Sources and Code",
-    "text": "Data Sources and Code\n\nU.S. Census Bureau — American Community Survey\n2024 ACS 5-Year Estimates — Poverty Status Table B17001\nU.S. Census Bureau — 2024 County Boundary Files\n\nThe analysis was done in Python using Pandas, GeoPandas, Requests, and Matplotlib. The data cleaning, county matching, and figures can be reproduced with python/blog_post5_analysis.py in my GitHub repo. You’ll need a free Census API key to pull the data."
-  },
-  {
-    "objectID": "blog/posts/post5/index.html#why-i-looked-at-this",
-    "href": "blog/posts/post5/index.html#why-i-looked-at-this",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "",
-    "text": "Pennsylvania has two big cities, a ring of wealthy suburbs, and a lot of small towns and farmland in between. I wanted to see which of the state’s 67 counties have the highest poverty rates, and in particular whether poverty here is mostly a big-city thing."
-  },
-  {
-    "objectID": "blog/posts/post5/index.html#data",
-    "href": "blog/posts/post5/index.html#data",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "Data",
-    "text": "Data\nI used the 2024 American Community Survey (ACS) 5-year estimates, which pool survey responses from 2020 to 2024. The 1-year estimates only cover counties with at least 65,000 people, so the 5-year version is the only way to get numbers for every county. The trade-off is that these numbers describe the whole 2020–2024 period, not 2024 by itself.\nFrom ACS table B17001 I pulled two variables:\n\nB17001_001E: people whose poverty status is determined\nB17001_002E: people below the poverty line\n\nThe poverty rate is just the second divided by the first, times 100.\nI got the data from the Census API and joined it to the Census Bureau’s county boundary file on GEOID. All 67 counties matched. The map and bar chart were made with GeoPandas and Matplotlib."
-  },
-  {
-    "objectID": "blog/posts/post5/index.html#the-map",
-    "href": "blog/posts/post5/index.html#the-map",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "The map",
-    "text": "The map\n\n\n\nPoverty rates across Pennsylvania counties. Darker colors indicate higher poverty rates. Source: U.S. Census Bureau, 2024 ACS 5-year estimates.\n\n\nFigure 1. County-level poverty rates in Pennsylvania.\nPhiladelphia stands out right away at 21.4%. The suburban counties next to it look completely different: Chester, Bucks, and Montgomery are all under 7%.\nBut Philadelphia isn’t the only dark spot. Several counties in central and western Pennsylvania also have fairly high rates, and there’s no clean east-west split. Neighboring counties often end up with quite different numbers."
-  },
-  {
-    "objectID": "blog/posts/post5/index.html#highest-and-lowest-counties",
-    "href": "blog/posts/post5/index.html#highest-and-lowest-counties",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "Highest and lowest counties",
-    "text": "Highest and lowest counties\n\n\n\nThe ten counties with the highest and lowest poverty rates in Pennsylvania. Source: U.S. Census Bureau, 2024 ACS 5-year estimates.\n\n\nFigure 2. The ten highest and ten lowest county poverty rates in Pennsylvania.\nAt the top are Philadelphia (21.4%), Fayette (16.8%), Centre (16.3%), and Mifflin (16.2%). At the bottom are Chester (6.0%), Bucks (6.1%), and Montgomery (6.5%).\nThe gap between Philadelphia and Chester County is 15.4 percentage points. Philadelphia’s rate is more than three times Chester’s, and the two are part of the same metro area.\nCentre County comes with a caveat. It’s home to Penn State, and college students living off campus usually report little income, which probably pushes the county’s rate up. So a high number there doesn’t mean the same thing as a high number in Fayette.\nPut together, the rankings don’t fit a simple “poor rural, rich urban” story. The poorest county is the state’s biggest city, the least poor are its own suburbs, and smaller counties like Fayette and Mifflin are near the top too."
-  },
-  {
-    "objectID": "blog/posts/post5/index.html#whats-behind-the-differences",
-    "href": "blog/posts/post5/index.html#whats-behind-the-differences",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "What’s behind the differences?",
-    "text": "What’s behind the differences?\nI can’t answer that with this data. Industry mix, access to jobs, housing costs, and who lives where all likely play a role. Philadelphia and its suburbs share one regional job market but have very different poverty rates, which makes me suspect that where people live matters as much as where the jobs are. That’s a guess, though. Testing it would take data on employment, education, demographics, and housing.\nIt’s also worth remembering that each county gets a single number. A county with a low overall rate can still have neighborhoods where poverty is common, and not every part of a high-poverty county is equally affected. Tract-level data would show much more of that variation."
-  },
-  {
-    "objectID": "blog/posts/post5/index.html#wrapping-up",
-    "href": "blog/posts/post5/index.html#wrapping-up",
-    "title": "Where Is Poverty Concentrated in Pennsylvania?",
-    "section": "Wrapping up",
-    "text": "Wrapping up\nPoverty in Pennsylvania doesn’t split neatly into urban and rural. Philadelphia has the highest rate, its suburbs have the lowest, and several smaller counties farther west rank high as well. The part I didn’t expect was how big the gaps are between counties that sit right next to each other, especially in the southeast corner of the state. I’d like to come back to this with tract-level data to see what’s happening inside these counties."
-  },
-  {
-    "objectID": "blog/posts/post6/index.html",
-    "href": "blog/posts/post6/index.html",
-    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
-    "section": "",
-    "text": "If you know how much a mother earns, how much does that tell you about what her children will earn as adults?\nEconomists call this intergenerational income mobility. I wanted to measure it myself with longitudinal data, which follow the same people over many years.\nThe tricky part was linking mothers and children across two datasets. I used SQL to match them and then estimated the intergenerational earnings elasticity (IGE). I also wanted to see whether using several years of earnings instead of one would change the answer."
-  },
-  {
-    "objectID": "blog/posts/post6/index.html#why-i-did-this",
-    "href": "blog/posts/post6/index.html#why-i-did-this",
-    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
-    "section": "",
-    "text": "If you know how much a mother earns, how much does that tell you about what her children will earn as adults?\nEconomists call this intergenerational income mobility. I wanted to measure it myself with longitudinal data, which follow the same people over many years.\nThe tricky part was linking mothers and children across two datasets. I used SQL to match them and then estimated the intergenerational earnings elasticity (IGE). I also wanted to see whether using several years of earnings instead of one would change the answer."
-  },
-  {
-    "objectID": "blog/posts/post6/index.html#data",
-    "href": "blog/posts/post6/index.html#data",
-    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
-    "section": "Data",
-    "text": "Data\nI used two National Longitudinal Surveys:\n\nNLSY79, which has followed a group of Americans since 1979.\nNLSY79 Child and Young Adult (NLSCYA), which follows the biological children of the women in NLSY79.\n\nEach child record includes the mother’s ID, so the two datasets can be linked.\nFor mothers, I used wage and salary earnings from the 1998, 2000, 2002, and 2004 surveys. For children, I used 2012, 2014, 2016, 2018, and 2020. The earnings usually refer to the year before the survey, so I converted them to 2024 dollars using that year’s CPI-U.\nFor the main analysis, I only used earnings between ages 30 and 40, and both mother and child needed at least two years of positive earnings."
-  },
-  {
-    "objectID": "blog/posts/post6/index.html#matching-mothers-and-children-with-sql",
-    "href": "blog/posts/post6/index.html#matching-mothers-and-children-with-sql",
-    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
-    "section": "Matching mothers and children with SQL",
-    "text": "Matching mothers and children with SQL\nThe original datasets have thousands of variables. In Python, I kept just the IDs, ages, and earnings, then reshaped the data so each row is one person in one survey year.\nI loaded the records into SQLite as two tables: mother_income and child_income.\n\nStep 1: Link the IDs\nFirst, I matched children to their mothers with an INNER JOIN:\nSELECT DISTINCT\n    c.child_id,\n    c.mother_id\nFROM child_income AS c\nINNER JOIN mother_income AS m\n    ON c.mother_id = m.mother_id;\nJOIN connects the two tables on mother ID, and DISTINCT removes the duplicate pairs that come from having several survey years per person.\nThis first match covered 11,551 children, though many of them didn’t have enough valid earnings to use.\n\n\nStep 2: Calculate average earnings\nNext, I used GROUP BY and AVG() to get each person’s average earnings.\nHere’s a simplified version of the query for mothers:\nSELECT\n    m.mother_id,\n    AVG(m.earnings * (313.689 / p.cpi)) AS average_earnings\nFROM mother_income AS m\nJOIN cpi AS p\n    ON m.year - 1 = p.income_year\nWHERE m.age BETWEEN 30 AND 40\n  AND m.earnings &gt; 0\nGROUP BY m.mother_id\nHAVING COUNT(*) &gt;= 2;\nThe CPI join puts earnings in 2024 dollars. GROUP BY groups each mother’s records, and HAVING keeps only mothers with at least two valid years.\nI ran the same steps for children and joined the two results. The final sample has 789 mother-child pairs from 620 mothers."
-  },
-  {
-    "objectID": "blog/posts/post6/index.html#estimating-the-ige",
-    "href": "blog/posts/post6/index.html#estimating-the-ige",
-    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
-    "section": "Estimating the IGE",
-    "text": "Estimating the IGE\nI regressed the child’s log earnings on the mother’s log earnings:\n\\[\n\\ln(Y_{\\text{child}}) = \\alpha + \\beta \\ln(Y_{\\text{mother}}) + \\varepsilon\n\\]\n\\(\\beta\\) is the IGE. An IGE of 0.25 means mothers who earn 1% more tend to have children who earn about 0.25% more.\nI ran this twice on the same 789 pairs, once with single-year earnings and once with multi-year averages, clustering standard errors by mother.\n\n\n\nComparison of single-year and multi-year IGE estimates.\n\n\nFigure 1. Estimated IGE using single-year and multi-year average earnings. Error bars show 95% confidence intervals.\nUsing each person’s most recent valid year, the IGE is 0.204. Using the average across several years, it goes up to 0.250, about 22% higher.\nAny single year might be unusual because of a job change, a stretch of unemployment, or a bonus. That kind of noise in mothers’ earnings would push the IGE toward zero, and averaging several years should reduce it.\nI haven’t formally tested whether the two estimates are significantly different, though, so I can’t say measurement error accounts for the whole gap."
-  },
-  {
-    "objectID": "blog/posts/post6/index.html#single-year-vs.-multi-year-average",
-    "href": "blog/posts/post6/index.html#single-year-vs.-multi-year-average",
-    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
-    "section": "Single year vs. multi-year average",
-    "text": "Single year vs. multi-year average\n\n\n\nComparison of IGE estimated from single-year and multi-year average earnings.\n\n\nFigure 1. Estimated mother-child earnings elasticity using single-year and multi-year average earnings. Error bars show 95% confidence intervals.\nUsing a single year gives an IGE of 0.204. Using the multi-year average gives 0.250, about 22% higher.\nOne year of earnings can be unusual for plenty of reasons: a stretch of unemployment, a job change, a big one-time bonus. So a single year can be a noisy measure of what someone usually earns.\nIf those temporary swings add measurement error to mothers’ earnings, they would push the estimated IGE toward zero. Averaging several years may cut down on that.\nI haven’t formally tested whether the two estimates are statistically different, though. So the most I can say is that the earnings measure matters, not that averaging is always better or that measurement error explains the whole gap."
-  },
-  {
-    "objectID": "blog/posts/post6/index.html#does-the-childs-age-matter",
-    "href": "blog/posts/post6/index.html#does-the-childs-age-matter",
-    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
-    "section": "Does the child’s age matter?",
-    "text": "Does the child’s age matter?\nThe other concern is life-cycle bias. Earnings change with age, so measuring children’s earnings early in their careers could give a different estimate.\nTo check, I used 2,151 child-year observations from the same 789 children and let the IGE vary with age, controlling for survey year.\n\n\n\nEstimated IGE across children’s ages.\n\n\nFigure 2. Model-implied IGE across ages 25–40, with 95% confidence intervals.\nThe IGE rises a little, from 0.230 at age 25 to 0.267 at age 40.\nBut the age interaction is not statistically significant (p = 0.746). The confidence intervals are wide, and there are only four observations at age 40. The line also assumes a straight-line relationship with age instead of estimating the IGE separately at each age.\nSo in this sample, I didn’t find significant evidence that the IGE changes with age."
-  },
-  {
-    "objectID": "blog/posts/post6/index.html#limitations",
-    "href": "blog/posts/post6/index.html#limitations",
-    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
-    "section": "Limitations",
-    "text": "Limitations\n\nThe sample includes only mothers and their biological children, so it doesn’t represent fathers or other parent-child relationships.\nI kept only people with positive earnings and enough observations. People who were out of work or had missing earnings may drop out, which could affect the results.\nEven after adjusting for inflation, earnings from different survey years can differ in how they were reported and top-coded.\nI used selected survey years, not every earnings observation across each person’s career.\nThis is a correlation, not a causal effect. A positive IGE doesn’t mean that raising a mother’s earnings would by itself raise her child’s."
-  },
-  {
-    "objectID": "blog/posts/post6/index.html#takeaways",
-    "href": "blog/posts/post6/index.html#takeaways",
-    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
-    "section": "Takeaways",
-    "text": "Takeaways\nAveraging earnings over several years gave a higher IGE than using a single year. How you measure earnings can change what you conclude about mobility.\nSQL was what made the linking work: it connected mothers and children and collapsed their repeated earnings records before I ran any regressions.\nA few caveats. The sample is only mothers and their biological children, and requiring positive earnings affects who ends up in it. And these are associations, not causal effects.\nThe thing I’ll remember most is how much of the work was in matching and preparing the data, not in the final regression."
-  },
-  {
-    "objectID": "blog/posts/post6/index.html#data-sources-and-code",
-    "href": "blog/posts/post6/index.html#data-sources-and-code",
-    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
-    "section": "Data Sources and Code",
-    "text": "Data Sources and Code\n\nNLSY79\nNLSY79 Child and Young Adult\nBLS Consumer Price Index\n\nThe analysis uses Python, SQLite, Pandas, Statsmodels, and Matplotlib.\n\npython/blog_post6_download.py downloads the original NLS data.\npython/blog_post6_analysis.py prepares the data, does the SQL matching, estimates the IGE, and makes both figures.\n\nThe individual-level NLS data are not included in the public repo."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html",
-    "href": "blog/posts/post7/index.html",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "",
-    "text": "People in richer countries tend to live longer. I wanted to know whether poorer countries have been catching up.\nLife expectancy has gone up in most of the world, but that alone doesn’t mean the gap between rich and poor countries got smaller. If rich countries improved just as fast, the gap would stay about the same.\nSo I looked at how things changed between 2000 and 2023. I used World Bank data to make an interactive chart in Plotly, then compared countries based on where they started."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#introduction",
-    "href": "blog/posts/post7/index.html#introduction",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "",
-    "text": "Did poorer countries catch up with richer countries in life expectancy between 2000 and 2023?\nI used World Bank data to compare GDP per capita and life expectancy across countries. The interactive chart below lets readers explore the relationship over time."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#explore-the-data",
-    "href": "blog/posts/post7/index.html#explore-the-data",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Explore the Data",
-    "text": "Explore the Data\nUse the year slider to see how the relationship changes. Hover over a country to view its GDP per capita, life expectancy, and population. Click a region in the legend to show or hide it."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#findings",
-    "href": "blog/posts/post7/index.html#findings",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Findings",
-    "text": "Findings\nTo be completed after examining the data."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#data-sources-and-code",
-    "href": "blog/posts/post7/index.html#data-sources-and-code",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Data Sources and Code",
-    "text": "Data Sources and Code\n\nWorld Bank — World Development Indicators\nWorld Bank API Documentation\n\nThe analysis uses Python, Pandas, Requests, Plotly, and Matplotlib.\n\npython/blog_post7_analysis.py downloads and prepares the data.\npython/blog_post7_plot.py creates the interactive Plotly chart.\npython/blog_post7_findings.py calculates the income-group comparisons.\npython/blog_post7_figures.py makes the two static figures.\n\nThe cleaned data and summary results are saved in data/derived/."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#why-i-did-this",
-    "href": "blog/posts/post7/index.html#why-i-did-this",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "",
-    "text": "People in richer countries tend to live longer. I wanted to know whether poorer countries have been catching up.\nLife expectancy has gone up in most of the world, but that alone doesn’t mean the gap between rich and poor countries got smaller. If rich countries improved just as fast, the gap would stay about the same.\nSo I looked at how things changed between 2000 and 2023. I used World Bank data to make an interactive chart in Plotly, then compared countries based on where they started."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#data",
-    "href": "blog/posts/post7/index.html#data",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Data",
-    "text": "Data\nI downloaded three World Bank indicators:\n\nGDP per capita: adjusted for purchasing power parity (PPP), in constant 2021 international dollars.\nLife expectancy at birth: how many years a newborn would be expected to live if current death rates stayed the same.\nPopulation: used to set the bubble size in the chart.\n\nAfter dropping missing values and regional aggregates, I had 4,721 observations from 199 countries between 2000 and 2023.\nI prepared the data with Python and Pandas and made the interactive chart with Plotly."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#exploring-the-relationship",
-    "href": "blog/posts/post7/index.html#exploring-the-relationship",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Exploring the relationship",
-    "text": "Exploring the relationship\nThe chart below plots GDP per capita against life expectancy. Each bubble represents a country. Bubble size shows population, and colors identify regions.\n\n\nFigure 1. GDP per capita and life expectancy across countries, using World Bank data. Use the year slider to switch between 2000 and 2023.\nThe horizontal axis uses a logarithmic scale because income levels vary so much across countries.\nThe interactive features make it easier to explore the data. You can hover over a bubble to identify a country and see its income, life expectancy, and population. The year slider lets you compare the distribution across six selected years. You can also click a region in the legend to hide or show countries from that region.\nThis is more useful than looking at separate static charts because the same countries can be explored across different years."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#did-the-gap-actually-narrow",
-    "href": "blog/posts/post7/index.html#did-the-gap-actually-narrow",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Did the gap actually narrow?",
-    "text": "Did the gap actually narrow?\nTo answer that question, I focused on the 191 countries with complete data in both 2000 and 2023.\nI ranked them by GDP per capita in 2000. Then I compared the poorest 47 countries with the richest 47 countries. I kept those groups fixed, so countries didn’t switch groups if their incomes changed later.\nThe results were fairly clear.\nIn 2000, the poorest group had an average life expectancy of 55.76 years, compared with 77.13 years for the richest group. That was a gap of 21.37 years.\nBy 2023, average life expectancy had risen to 65.55 years in the poorer group and 81.59 years in the richer group.\nThe poorer countries gained 9.79 years, while the richer countries gained 4.46 years. As a result, the gap narrowed from 21.37 to 16.04 years, a reduction of 5.33 years.\nThese are country averages, not population-weighted averages. Every country counts equally, regardless of its population."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#looking-at-individual-countries",
-    "href": "blog/posts/post7/index.html#looking-at-individual-countries",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Looking at individual countries",
-    "text": "Looking at individual countries\nThe interactive chart also helps identify countries that don’t follow the overall pattern.\nFor example, Malawi had a life expectancy of 46.17 years in 2000 and 67.35 years in 2023, an increase of 21.18 years. Rwanda also gained nearly 20 years.\nNot every country improved, though. The West Bank and Gaza recorded a decline of 5.13 years over the same period.\nThese examples show why I like the interactive format. Group averages tell us about the overall trend, but hovering over individual countries makes it easier to find exceptions worth investigating."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#limitations",
-    "href": "blog/posts/post7/index.html#limitations",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Limitations",
-    "text": "Limitations\n\nIncome and life expectancy move together, but that doesn’t mean income alone makes people live longer. Health care, education, conflict, and other factors matter too.\nI grouped countries by their GDP per capita in 2000. Defining “poorer” and “richer” another way could change the results.\nThe group comparison only includes countries with data in both 2000 and 2023, and every country gets equal weight regardless of population."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#takeaways",
-    "href": "blog/posts/post7/index.html#takeaways",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Takeaways",
-    "text": "Takeaways\nBetween 2000 and 2023, poorer countries made real progress in catching up. They gained more years on average, and the gap shrank by more than five years.\nStill, there was about a 16-year gap in 2023.\nPlotly was useful for moving between the big picture and individual countries. The static figures then let me check whether what I saw in the interactive chart actually held up in the group averages."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#exploring-income-and-life-expectancy",
-    "href": "blog/posts/post7/index.html#exploring-income-and-life-expectancy",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Exploring income and life expectancy",
-    "text": "Exploring income and life expectancy\nThe chart below shows GDP per capita on the horizontal axis and life expectancy on the vertical axis. Each bubble represents a country, with size showing population and color showing region.\n\n\nFigure 1. GDP per capita and life expectancy across countries. Use the slider to switch between selected years from 2000 to 2023.\nYou can hover over a bubble to see the country’s name, income, life expectancy, and population. You can also use the year slider to see how the distribution changes, or click the legend to focus on a particular region.\nI used a logarithmic scale for GDP because income differences between countries are so large.\nThe interactive chart makes it easier to explore individual countries without needing a separate graph for every year. The general pattern is that richer countries tend to have higher life expectancy, but countries with similar incomes can still have quite different outcomes."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#did-poorer-countries-catch-up",
-    "href": "blog/posts/post7/index.html#did-poorer-countries-catch-up",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Did poorer countries catch up?",
-    "text": "Did poorer countries catch up?\nFor a cleaner comparison, I kept the 191 countries with data in both 2000 and 2023.\nI ranked them by GDP per capita in 2000 and took the poorest 47 and the richest 47. The groups stay fixed, even if a country’s income changed later.\n\n\n\nLife expectancy comparison between poorer and richer countries.\n\n\nFigure 2. Average life expectancy in the poorest and richest quarters of countries, classified by GDP per capita in 2000.\nIn 2000, average life expectancy was 55.76 years in the poorer group and 77.13 years in the richer group, a gap of 21.37 years.\nBy 2023, those averages had risen to 65.55 and 81.59 years.\nThe poorer group gained 9.79 years and the richer group gained 4.46 years. So the gap shrank from 21.37 to 16.04 years, a drop of 5.33 years.\nPoorer countries did catch up somewhat, but a big gap is still there.\nThese are simple averages across countries. Each country counts the same, regardless of population."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#not-every-country-followed-the-same-pattern",
-    "href": "blog/posts/post7/index.html#not-every-country-followed-the-same-pattern",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Not every country followed the same pattern",
-    "text": "Not every country followed the same pattern\nThe averages hide quite a bit of variation.\n\n\n\nChanges in life expectancy across countries by GDP per capita in 2000.\n\n\nFigure 3. Life expectancy changes from 2000 to 2023 across 191 countries, plotted against their initial GDP per capita.\nSome countries experienced much larger improvements than others.\nFor example, Malawi gained 21.18 years of life expectancy, rising from 46.17 to 67.35 years. Rwanda gained almost 20 years.\nBut not everyone improved. Life expectancy in the West Bank and Gaza fell by 5.13 years over the same period.\nThe scatterplot shows why looking only at group averages can be misleading. Countries that started with similar income levels sometimes ended up with very different changes in life expectancy."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#income-and-life-expectancy",
-    "href": "blog/posts/post7/index.html#income-and-life-expectancy",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Income and life expectancy",
-    "text": "Income and life expectancy\nThe chart below puts GDP per capita on the horizontal axis and life expectancy on the vertical axis. Each bubble is a country. Its size shows population and its color shows the region.\n\n\nFigure 1. GDP per capita and life expectancy across countries. Use the slider to switch between selected years from 2000 to 2023.\nHover over a bubble to see the country’s name, income, life expectancy, and population. The year slider shows how the picture shifts over time, and clicking the legend lets you focus on one region.\nGDP is on a log scale because incomes differ so much across countries.\nWith one interactive chart, you can follow individual countries over time without making a separate graph for every year. Overall, richer countries tend to live longer, but countries with similar incomes can still end up in very different places."
-  },
-  {
-    "objectID": "blog/posts/post7/index.html#not-every-country-followed-the-pattern",
-    "href": "blog/posts/post7/index.html#not-every-country-followed-the-pattern",
-    "title": "Did Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?",
-    "section": "Not every country followed the pattern",
-    "text": "Not every country followed the pattern\nThe averages hide a lot of variation.\n\n\n\nChanges in life expectancy across countries by GDP per capita in 2000.\n\n\nFigure 3. Life expectancy changes from 2000 to 2023 across 191 countries, plotted against their initial GDP per capita.\nSome countries improved far more than others. Malawi gained 21.18 years, going from 46.17 to 67.35. Rwanda gained almost 20 years.\nNot every country moved forward, though. Life expectancy in the West Bank and Gaza fell by 5.13 years over the same period.\nThe scatterplot shows why group averages only tell part of the story. Countries that started at similar income levels sometimes saw very different changes."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#would-61-heads-make-you-doubt-a-coin",
-    "href": "blog/posts/post1/Untitled.html#would-61-heads-make-you-doubt-a-coin",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "",
-    "text": "Suppose I flip a coin 100 times and get 61 heads. Would that convince you the coin is unfair?\nAt first, 61 sounds a little high. But even a fair coin won’t produce exactly 50 heads every time. Sometimes we get more, sometimes less. The real question is whether 61 heads is unusual enough to make us doubt that the coin is fair.\nThis is the question I wanted to explore using a p-value. We often see p-values in economics papers and regression results, usually followed by a statement about whether something is statistically significant. But what does that number actually tell us?\nInstead of starting with a complicated regression, I decided to use a simple example where we can calculate the probability directly."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#what-does-the-p-value-tell-us",
-    "href": "blog/posts/post1/Untitled.html#what-does-the-p-value-tell-us",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "What Does the p-Value Tell Us?",
-    "text": "What Does the p-Value Tell Us?\nLet’s start by assuming the coin is fair. This is our null hypothesis:\n\\[\nH_0: p = 0.5\n\\]\nHere, \\(p\\) is the probability of getting heads. We want to test this against the possibility that the coin is not fair.\nIf the coin really is fair and we flip it 100 times independently, the number of heads follows a binomial distribution. Getting around 50 heads is most likely, but other outcomes are possible.\nWe observed 61 heads. Since we’re interested in whether the coin is unfair in either direction, we also need to consider outcomes with unusually few heads.\nThe two-sided p-value is the probability of observing 61 or more heads, or 39 or fewer heads, assuming the coin is fair:\n\\[\nP(X \\leq 39 \\text{ or } X \\geq 61 \\mid H_0)\n\\]\nFor 100 flips, this probability is approximately 0.0352, or 3.52%.\nIn other words, if the coin is fair, there is about a 3.52% chance of getting a result at least this extreme.\nThat is different from saying there is a 3.52% chance that the coin is fair. The calculation assumes the null hypothesis is true. It doesn’t calculate the probability that the hypothesis itself is true.\nI used R to visualize the distribution and see where that probability comes from.\n\n\n\n\n\nThe distribution of heads in 100 independent flips of a fair coin. Red bars show the outcomes counted in the two-sided p-value.\n\n\n\n\nThe blue bars represent more typical outcomes under the fair-coin assumption. The red bars represent outcomes in the two tails of the distribution that count toward our p-value.\nMost of the probability is concentrated near 50 heads. The farther we move away from 50, the less likely an individual outcome becomes.\nThe important part is that the red bars represent probabilities calculated under the assumption that the coin is fair, not probabilities that the coin is unfair."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#what-happens-at-the-5-threshold",
-    "href": "blog/posts/post1/Untitled.html#what-happens-at-the-5-threshold",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "What Happens at the 5% Threshold?",
-    "text": "What Happens at the 5% Threshold?\nIn many statistics courses, we learn that a p-value below 0.05 is considered statistically significant.\nOur result, 0.0352, falls below that threshold. Under the usual 5% significance rule, we would reject the null hypothesis that the coin is fair.\nBut consider what happens if we observe 60 heads instead of 61.\nThe two-sided p-value becomes approximately 0.0569, which is just above 0.05.\nOne additional head changes whether the result crosses the conventional significance threshold. But it would be strange to say that 60 heads gives us no useful evidence while 61 heads suddenly proves the coin is unfair.\nThis is why I don’t think the 0.05 threshold should be treated as a dividing line between true and false findings.\nStatistical significance is also different from practical importance. In this example, the observed share of heads is 61%. Whether that difference is important depends on why we’re testing the coin in the first place.\nThe American Statistical Association’s statement on p-values makes a similar point: scientific conclusions shouldn’t depend only on whether a p-value crosses a particular threshold."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#what-i-took-away",
-    "href": "blog/posts/post1/Untitled.html#what-i-took-away",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "What I took away",
-    "text": "What I took away\nBack to the opening question. A p-value of 0.035 means: if the null hypothesis were true, data at least this extreme would show up about 3.5% of the time. It’s a statement about the data under an assumption, not about whether the assumption is true.\nWhen I read a regression table now, I try to look at the size of the estimate and its standard error along with the p-value, instead of just checking for stars."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#data-and-code",
-    "href": "blog/posts/post1/Untitled.html#data-and-code",
-    "title": "What Does a p-Value Really Mean?",
+    "objectID": "blog/posts/post11/index.html#data-and-code",
+    "href": "blog/posts/post11/index.html#data-and-code",
+    "title": "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis",
     "section": "Data and Code",
-    "text": "Data and Code\nThis post uses a hypothetical experiment of 100 independent coin flips. No external dataset is needed.\nThe figure is generated using base R and the binomial distribution function dbinom(). The two-sided p-value can also be verified with:\n\nbinom.test(\n  x = 61,\n  n = 100,\n  p = 0.5,\n  alternative = \"two.sided\"\n)$p.value\n\n[1] 0.0352002\n\n\nThe R code generates the figure at:\nimages/blog1_pvalue_distribution.png\n\nReference\n\nAmerican Statistical Association — Statement on Statistical Significance and P-Values"
+    "text": "Data and Code\nThe analysis uses monthly data from Federal Reserve Economic Data, FRED.\nThe R scripts are:\n\nR/blog_post11_data.R downloads and prepares the macroeconomic data.\nR/blog_post11_analysis.R estimates the Bayesian VAR, checks MCMC convergence, and calculates the impulse responses.\n\nThe analysis was done in R using tidyverse, quantmod, and coda."
   },
   {
-    "objectID": "blog/posts/post1/Untitled.html#can-61-heads-tell-us-a-coin-is-unfair",
-    "href": "blog/posts/post1/Untitled.html#can-61-heads-tell-us-a-coin-is-unfair",
+    "objectID": "blog/posts/post1/Untitled.html",
+    "href": "blog/posts/post1/Untitled.html",
     "title": "What Does a p-Value Really Mean?",
     "section": "",
-    "text": "Suppose I flip a coin 100 times and get 61 heads. Should I conclude that the coin is unfair?\nGetting 61 heads seems a little suspicious, but even a fair coin won’t land on heads exactly 50 times in every 100 flips. Random variation means we should expect different results each time.\nThe question is whether 61 heads is unusual enough to make us doubt that the coin is fair.\nThis is what I wanted to explore with p-values. I’ve seen p-values in regression tables throughout my economics courses, usually accompanied by significance stars. But I wanted to understand what those numbers actually say about the evidence, rather than just checking whether they fall below 0.05."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#what-are-we-actually-testing",
-    "href": "blog/posts/post1/Untitled.html#what-are-we-actually-testing",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "What Are We Actually Testing?",
-    "text": "What Are We Actually Testing?\nWe begin with the null hypothesis that the coin is fair:\n\\[\nH_0: \\Pr(\\text{heads}) = 0.5\n\\]\nThe alternative is that the probability of heads is different from 0.5.\nIf the coin is fair and each flip is independent, the number of heads follows a binomial distribution. Outcomes near 50 are more likely, while outcomes farther from 50 are less likely.\nWe observed 61 heads. Because we are testing whether the coin is unfair in either direction, we consider both unusually high and unusually low counts.\nFor this experiment, the two-sided p-value is:\n\\[\nP(X \\leq 39 \\text{ or } X \\geq 61 \\mid H_0)\n\\approx 0.0352\n\\]\nIn other words, if the coin is fair, there is about a 3.52% chance of getting 61 or more heads, or 39 or fewer heads, in 100 flips.\nThis is evidence against the assumption that the coin is fair. But notice the direction of the calculation: we assume the null hypothesis is true and calculate the probability of the data.\nWe are not calculating the probability that the null hypothesis is true after seeing the data."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#understanding-the-picture",
-    "href": "blog/posts/post1/Untitled.html#understanding-the-picture",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "Understanding the Picture",
-    "text": "Understanding the Picture\n\n\n\nA visual explanation of a p-value.\n\n\nFigure 1. A conceptual illustration of a p-value. The shaded right tail represents outcomes at least as extreme as the observed test statistic in a one-sided test.\nThe curve represents a hypothetical sampling distribution when the null hypothesis is true. The vertical line marks an observed test statistic, and the shaded region shows the probability of getting that value or something even more extreme.\nThis figure illustrates a one-sided test using a continuous distribution. Our coin example is slightly different: it uses a discrete binomial distribution and a two-sided test, so we count outcomes in both tails.\nBut the underlying idea is the same. The p-value measures how unusual the data would be under the null hypothesis.\nThe distinction matters because these two statements are not equivalent:\n\nThe probability of observing unusual data if the null hypothesis is true.\nThe probability that the null hypothesis is true given the observed data.\n\nA p-value answers the first question, not the second."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#why-does-the-0.05-threshold-matter-so-much",
-    "href": "blog/posts/post1/Untitled.html#why-does-the-0.05-threshold-matter-so-much",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "Why Does the 0.05 Threshold Matter So Much?",
-    "text": "Why Does the 0.05 Threshold Matter So Much?\nIn many statistical analyses, a p-value below 0.05 is called statistically significant.\nOur result of 0.0352 would meet that convention. At a 5% significance level, we would reject the hypothesis that the coin is fair.\nBut what if we had observed 60 heads instead of 61?\nUsing the same exact binomial test gives:\n\n\n\nHeads out of 100\nTwo-sided p-value\nSignificant at 5%?\n\n\n\n\n60\n0.0569\nNo\n\n\n61\n0.0352\nYes\n\n\n\nOnly one additional head changes the classification.\nThat doesn’t mean the two experiments provide completely different levels of evidence. The results are quite similar, even though one crosses the conventional threshold and the other doesn’t.\nThis is why I think p-values are more useful when interpreted as evidence rather than as a simple pass-or-fail rule.\nThere is also a difference between statistical significance and practical importance. Even if we have evidence that a coin is unfair, we still need to ask how unfair it might be and whether that difference matters for our purpose.\nThe same issue appears in economics. A policy effect can be statistically significant but economically small. Meanwhile, an estimate that fails to reach significance may still be worth investigating, particularly when the sample is small or the estimate is imprecise.\nThe American Statistical Association’s statement on p-values emphasizes that scientific conclusions should not depend entirely on whether a p-value crosses a particular threshold."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#data-code-and-reference",
-    "href": "blog/posts/post1/Untitled.html#data-code-and-reference",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "Data, Code, and Reference",
-    "text": "Data, Code, and Reference\nThis post uses a hypothetical experiment, so no outside data is needed. The figure is made in base R with dbinom(). Both p-values in the table can be checked with an exact binomial test:\n\n# Two-sided p-values for 60 and 61 heads out of 100 flips\nbinom.test(60, 100, p = 0.5)$p.value\n\n[1] 0.05688793\n\nbinom.test(61, 100, p = 0.5)$p.value\n\n[1] 0.0352002\n\n\nReferences:\n\nFisher, R. A. (1925). Statistical Methods for Research Workers. Oliver and Boyd.\nWasserstein, R. L., & Lazar, N. A. (2016). The ASA Statement on p-Values: Context, Process, and Purpose. The American Statistician."
+    "text": "Research papers often report results like “p = 0.035,” and anything below 0.05 is usually called “statistically significant.” It’s tempting to read p = 0.035 as “there’s only a 3.5% chance this result is a fluke,” or “a 3.5% chance the null hypothesis is true.”\nThat reading is backwards. The p-value is the chance of seeing data this extreme if we assume the null hypothesis is true. It never gives the chance that the hypothesis itself is true. The two sound almost the same, which is exactly why the p-value is easy to misread.\nI see p-values in almost every regression table in my economics courses, and I wasn’t fully clear on this difference myself. In this post I use one simple example, flipping a coin, to show what a p-value measures, why the natural reading flips it around, and where the 0.05 cutoff came from."
   },
   {
     "objectID": "blog/posts/post1/Untitled.html#the-question",
@@ -637,11 +294,11 @@
     "text": "Research papers often report results like “p = 0.035,” and anything below 0.05 is usually called “statistically significant.” It’s tempting to read p = 0.035 as “there’s only a 3.5% chance this result is a fluke,” or “a 3.5% chance the null hypothesis is true.”\nThat reading is backwards. The p-value is the chance of seeing data this extreme if we assume the null hypothesis is true. It never gives the chance that the hypothesis itself is true. The two sound almost the same, which is exactly why the p-value is easy to misread.\nI see p-values in almost every regression table in my economics courses, and I wasn’t fully clear on this difference myself. In this post I use one simple example, flipping a coin, to show what a p-value measures, why the natural reading flips it around, and where the 0.05 cutoff came from."
   },
   {
-    "objectID": "blog/posts/post1/Untitled.html#the-coin-example",
-    "href": "blog/posts/post1/Untitled.html#the-coin-example",
+    "objectID": "blog/posts/post1/Untitled.html#a-coin-that-might-be-unfair",
+    "href": "blog/posts/post1/Untitled.html#a-coin-that-might-be-unfair",
     "title": "What Does a p-Value Really Mean?",
-    "section": "The coin example",
-    "text": "The coin example\nSuppose I flip a coin 100 times and get 61 heads. Is the coin unfair?\nA fair coin won’t give exactly 50 heads every time, so 61 alone doesn’t prove anything. What we need to know is how surprising 61 heads would be if the coin really were fair.\nThat starting assumption is called the null hypothesis. Let \\(p\\) be the probability that one flip lands heads. The null hypothesis says the coin is fair:\n\\[H_0: p = 0.5\\]\nThe alternative is that \\(p\\) is not 0.5, meaning the coin could be biased toward either heads or tails.\nIf the coin is fair and the flips are independent, the number of heads in 100 flips follows a binomial distribution. Results near 50 are the most likely, and results get less likely the farther they are from 50."
+    "section": "A coin that might be unfair",
+    "text": "A coin that might be unfair\nSuppose I flip a coin 100 times and get 61 heads. Is the coin unfair?\nA fair coin won’t give exactly 50 heads every time. Sometimes you get 47, sometimes 54. So 61 alone doesn’t settle anything. What we want to know is how surprising 61 heads would be if the coin really were fair.\nThat starting assumption, “the coin is fair,” is called the null hypothesis. If we let \\(p\\) stand for the chance that a single flip lands heads, the null hypothesis is\n\\[H_0: p = 0.5\\]\nwhere \\(H_0\\) is just the standard label for the null hypothesis.\nIf the coin is fair, we can work out exactly how likely every possible result is, from 0 heads to 100. Results near 50 are the most common, and results get rarer the farther they are from 50."
   },
   {
     "objectID": "blog/posts/post1/Untitled.html#calculating-the-p-value",
@@ -649,13 +306,6 @@
     "title": "What Does a p-Value Really Mean?",
     "section": "Calculating the p-value",
     "text": "Calculating the p-value\nThe p-value asks: if the coin were fair, how often would we see a result at least as far from 50 as the one we got?\nWe got 61, which is 11 above 50. Since an unfair coin could lean toward tails just as easily as heads, a result 11 below 50 would be just as suspicious. So we count both sides: 61 or more heads, or 39 or fewer.\nWriting \\(X\\) for the number of heads in 100 flips:\n\\[P(X \\leq 39 \\text{ or } X \\geq 61 \\text{, assuming the coin is fair}) \\approx 0.035\\]\nSo the p-value is about 0.035. In words: if the coin is fair, a result at least this far from 50 would happen about 3.5% of the time.\nThe figure shows where that number comes from.\n\n\n\n\n\nThe chance of each number of heads in 100 flips of a fair coin. The p-value is the total height of the red bars.\n\n\n\n\nEach bar is the chance of getting exactly that many heads with a fair coin. The blue bars are ordinary results. The red bars are the results at least as far from 50 as ours, on either side. Add up the red bars and you get 0.035."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#what-about-the-0.05-cutoff",
-    "href": "blog/posts/post1/Untitled.html#what-about-the-0.05-cutoff",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "What about the 0.05 cutoff?",
-    "text": "What about the 0.05 cutoff?\nAt the usual 5% level, 0.0352 is “significant,” so we would reject the idea that the coin is fair.\nBut here is what happens with just one fewer head, using the same exact test:\n\n\n\nHeads out of 100\nTwo-sided p-value\nSignificant at 5%?\n\n\n\n\n60\n0.0569\nNo\n\n\n61\n0.0352\nYes\n\n\n\nThe two results give very similar evidence, but only one of them passes the cutoff. To me this suggests reading a p-value as a measure of how strong the evidence is, rather than as a simple pass or fail.\nA small p-value also doesn’t tell us how big the effect is. Even if we’re fairly sure the coin is unfair, we’d still want to know how unfair, and whether that matters for what we’re using it for. In economics this is the difference between an effect being statistically significant and being large enough to matter for policy.\nThe American Statistical Association’s statement on p-values makes a similar point: conclusions shouldn’t rest only on whether a p-value is above or below a cutoff."
   },
   {
     "objectID": "blog/posts/post1/Untitled.html#why-it-feels-backwards",
@@ -670,13 +320,6 @@
     "title": "What Does a p-Value Really Mean?",
     "section": "Where did 0.05 come from?",
     "text": "Where did 0.05 come from?\nThe 0.05 cutoff goes back to the statistician Ronald Fisher. In his 1925 book Statistical Methods for Research Workers, he described 1 in 20 as a convenient point for judging whether a result deserved attention. For a bell-shaped distribution, a 1-in-20 chance corresponds to a result about 2 standard deviations from the center, where a standard deviation is the typical distance of a result from the average.\nThat gives a nice way to see the cutoff in our coin example. For 100 flips of a fair coin, the standard deviation of the number of heads is\n\\[\\sqrt{100 \\times 0.5 \\times 0.5} = 5\\]\nSo a typical result lands about 5 heads away from 50. Two standard deviations is 10 heads, which puts the edge right around 40 and 60. Our 61 is just past that edge. That also explains what happens if we get one fewer head:\n\n\n\nHeads out of 100\nDistance from 50\np-value\nBelow 0.05?\n\n\n\n\n60\n10\n0.057\nNo\n\n\n61\n11\n0.035\nYes\n\n\n\nOne extra head moves the result from one side of the cutoff to the other, even though 60 and 61 heads are almost equally surprising.\nFisher himself didn’t treat 0.05 as a fixed rule. In later writing, he said the level should depend on the situation. The idea of a strict yes-or-no cutoff came more from Jerzy Neyman and Egon Pearson, who in 1933 proposed choosing a significance level before collecting data and then either rejecting the null hypothesis or not. Fisher and Neyman disagreed sharply about this, but the version taught in most classes today mixes their two approaches: Fisher’s p-value, combined with Neyman and Pearson’s fixed cutoff."
-  },
-  {
-    "objectID": "blog/posts/post1/Untitled.html#a-coin-that-might-be-unfair",
-    "href": "blog/posts/post1/Untitled.html#a-coin-that-might-be-unfair",
-    "title": "What Does a p-Value Really Mean?",
-    "section": "A coin that might be unfair",
-    "text": "A coin that might be unfair\nSuppose I flip a coin 100 times and get 61 heads. Is the coin unfair?\nA fair coin won’t give exactly 50 heads every time. Sometimes you get 47, sometimes 54. So 61 alone doesn’t settle anything. What we want to know is how surprising 61 heads would be if the coin really were fair.\nThat starting assumption, “the coin is fair,” is called the null hypothesis. If we let \\(p\\) stand for the chance that a single flip lands heads, the null hypothesis is\n\\[H_0: p = 0.5\\]\nwhere \\(H_0\\) is just the standard label for the null hypothesis.\nIf the coin is fair, we can work out exactly how likely every possible result is, from 0 heads to 100. Results near 50 are the most common, and results get rarer the farther they are from 50."
   },
   {
     "objectID": "blog/posts/post1/Untitled.html#significant-is-not-the-same-as-large",
@@ -700,130 +343,53 @@
     "text": "Data, Code, and References\nThis post uses a hypothetical experiment, so no outside data is needed. The figure is made in base R with dbinom(), which gives the chance of each number of heads. Both p-values in the table can be checked with R’s exact binomial test:\n\n# Two-sided p-values for 60 and 61 heads out of 100 flips\nbinom.test(60, 100, p = 0.5)$p.value\n\n[1] 0.05688793\n\nbinom.test(61, 100, p = 0.5)$p.value\n\n[1] 0.0352002\n\n\nReferences:\n\nFisher, R. A. (1925). Statistical Methods for Research Workers. Oliver and Boyd.\nFisher, R. A. (1956). Statistical Methods and Scientific Inference. Oliver and Boyd.\nNeyman, J., & Pearson, E. S. (1933). On the Problem of the Most Efficient Tests of Statistical Hypotheses. Philosophical Transactions of the Royal Society of London, Series A, 231, 289–337.\nWasserstein, R. L., & Lazar, N. A. (2016). The ASA Statement on p-Values: Context, Process, and Purpose. The American Statistician, 70(2), 129–133."
   },
   {
-    "objectID": "blog/posts/post8/index.html",
-    "href": "blog/posts/post8/index.html",
-    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "objectID": "bio.html",
+    "href": "bio.html",
+    "title": "About Me",
     "section": "",
-    "text": "When I see a 95% confidence interval in an economics paper, my first instinct is to read it as “there’s a 95% chance the true value is inside this interval.”\nThat’s not quite what the usual frequentist interpretation says. The 95% describes the method: if we repeated the whole sampling process many times, about 95% of the intervals we built would contain the true value.\nI wanted to see this happen instead of just memorizing the definition. So I used Python to simulate a population, build confidence intervals, and count how often they actually contain the true mean. I also ran a similar simulation to look at hypothesis tests and p-values."
+    "text": "I am a Master’s student in Applied Economics and Data Science at the University of Pennsylvania. I received my B.S. in Accounting, Finance, and Economics from The Pennsylvania State University.\nMy research interests include applied economics, econometrics, industrial organization, price measurement, and consumer behavior. I am particularly interested in using large-scale datasets and quantitative methods to study empirical economic questions."
   },
   {
-    "objectID": "blog/posts/post8/index.html#why-i-wanted-to-test-this",
-    "href": "blog/posts/post8/index.html#why-i-wanted-to-test-this",
-    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "objectID": "bio.html#education",
+    "href": "bio.html#education",
+    "title": "About Me",
+    "section": "Education",
+    "text": "Education\nUniversity of Pennsylvania\nMaster of Applied Economics and Data Science\nExpected December 2027\nThe Pennsylvania State University\nB.S. in Accounting, Finance, and Economics\n2026"
+  },
+  {
+    "objectID": "bio.html#research-interests",
+    "href": "bio.html#research-interests",
+    "title": "About Me",
+    "section": "Research Interests",
+    "text": "Research Interests\n\nApplied Economics\nEconometrics\nIndustrial Organization\nPrice Measurement\nConsumer Behavior\nData Analysis"
+  },
+  {
+    "objectID": "bio.html#technical-skills",
+    "href": "bio.html#technical-skills",
+    "title": "About Me",
+    "section": "Technical Skills",
+    "text": "Technical Skills\n\nR\nPython\nStata\nSQL\nExcel / VBA"
+  },
+  {
+    "objectID": "bio.html#career-goals",
+    "href": "bio.html#career-goals",
+    "title": "About Me",
+    "section": "Career Goals",
+    "text": "Career Goals\nI plan to pursue doctoral study in Economics or Finance and continue developing my interests in empirical economic research."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
     "section": "",
-    "text": "When I see a 95% confidence interval in an economics paper, my first instinct is to read it as “there’s a 95% chance the true value is inside this interval.”\nThat’s not quite what the usual frequentist interpretation says. The 95% describes the method: if we repeated the whole sampling process many times, about 95% of the intervals we built would contain the true value.\nI wanted to see this happen instead of just memorizing the definition. So I used Python to simulate a population, build confidence intervals, and count how often they actually contain the true mean. I also ran a similar simulation to look at hypothesis tests and p-values."
+    "text": "About this site\n\n1 + 1\n\n[1] 2"
   },
   {
-    "objectID": "blog/posts/post8/index.html#starting-with-one-bootstrap-interval",
-    "href": "blog/posts/post8/index.html#starting-with-one-bootstrap-interval",
-    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
-    "section": "Starting with one bootstrap interval",
-    "text": "Starting with one bootstrap interval\nI made up a population of weekly working hours that follows a normal distribution with a mean of 40 hours and a standard deviation of 8 hours.\nSince I built the population myself, I know the true mean is exactly 40. That’s what lets me check whether the intervals get it right.\nI first drew one random sample of 150 people. Its mean was 40.527 hours, a little above the true mean.\nThen I bootstrapped it. I drew 150 observations with replacement from that sample, took the mean, and repeated this 1,000 times.\n\n\n\nBootstrap distribution of sample means.\n\n\nFigure 1. Bootstrap distribution from 1,000 resamples. Dashed lines mark the 95% percentile confidence interval, and the green line shows the true population mean.\nThe bootstrap means spread out around the original sample mean. Taking the 2.5th and 97.5th percentiles gives a 95% confidence interval of [39.205, 41.857].\nThis interval does contain 40. But one interval getting it right doesn’t show that the method works 95% of the time."
-  },
-  {
-    "objectID": "blog/posts/post8/index.html#does-the-95-hold-up",
-    "href": "blog/posts/post8/index.html#does-the-95-hold-up",
-    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
-    "section": "Does the 95% hold up?",
-    "text": "Does the 95% hold up?\nTo check, I repeated the whole experiment 1,000 times.\nEach time, I drew a brand-new sample of 150 from the population, ran 1,000 bootstrap resamples on it, and built a new 95% interval. Then I checked whether that interval included 40.\n\n\n\nCoverage of bootstrap confidence intervals across repeated experiments.\n\n\nFigure 2. The first 80 simulated confidence intervals. Green intervals contain the true mean; red intervals miss it. The reported coverage rate uses all 1,000 experiments.\nOut of 1,000 intervals, 945 contained the true mean and 55 missed it, a coverage rate of 94.5%. That’s close to the 95% it’s supposed to be.\nEvery sample came from the same population, but each one produced a different interval. Some sat higher, some lower, and a few missed 40 entirely.\nThis is what the 95% actually refers to. The true mean is fixed at 40. What changes from sample to sample is the interval. The 95% is how often the method catches the true value across many samples. Once a single interval has been calculated, it either contains 40 or it doesn’t."
-  },
-  {
-    "objectID": "blog/posts/post8/index.html#what-about-hypothesis-tests",
-    "href": "blog/posts/post8/index.html#what-about-hypothesis-tests",
-    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
-    "section": "What about hypothesis tests?",
-    "text": "What about hypothesis tests?\nThe same repeated-sampling idea is behind p-values.\nSay we want to test whether average weekly working time is 40 hours. Using \\(\\mu\\) for the population mean, the null hypothesis is\n\\[H_0: \\mu = 40\\]\nTo keep things simple, I treated the population standard deviation of 8 hours as known and used a two-sided z-test.\nI simulated 20,000 samples from a population where the null hypothesis is true and calculated a z-statistic for each one.\n\n\n\nSimulated null distribution with rejection regions and p-value tails.\n\n\nFigure 3. Simulated z-statistics under the null hypothesis. The rejection regions are beyond ±1.96, while the p-value uses outcomes at least as extreme as the observed statistic.\nAt the 5% level, we reject the null hypothesis when the z-statistic falls outside −1.96 to 1.96.\nIn my simulation, that happened 4.77% of the time, close to 5%. Every one of those rejections is a mistake, since the null hypothesis was true for all 20,000 samples.\nNext, I drew a separate sample from a population with a mean of 41.2 hours. Its mean was 41.405 hours, which gives a z-statistic of 2.152.\nThe simulated two-sided p-value was 0.0300, so I rejected the null hypothesis at the 5% level.\nThat p-value means a result at least this extreme would show up about 3% of the time if the true mean were 40. It does not mean there’s a 3% chance that the true mean is 40."
-  },
-  {
-    "objectID": "blog/posts/post8/index.html#limitations-and-takeaways",
-    "href": "blog/posts/post8/index.html#limitations-and-takeaways",
-    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
-    "section": "Limitations and takeaways",
-    "text": "Limitations and takeaways\nAll of this uses simulated normal data, not real working-hour data. Real data can be skewed or have other quirks that affect these methods. The hypothesis test also assumes the population standard deviation is known, which is rarely true in practice.\nThe 94.5% coverage is close to 95%, but bootstrap intervals won’t always hit exactly 95% in every setting.\nRunning these simulations made it clearer to me that confidence intervals and hypothesis tests are both statements about repeated sampling, not about a single sample. The bootstrap showed the uncertainty around one estimate, repeating the experiment showed what 95% coverage means, and the null simulations showed how a 5% test ends up rejecting a true hypothesis about 5% of the time."
-  },
-  {
-    "objectID": "blog/posts/post8/index.html#data-and-code",
-    "href": "blog/posts/post8/index.html#data-and-code",
-    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
-    "section": "Data and Code",
-    "text": "Data and Code\nThis post uses simulated data, so no outside dataset is needed.\nThe analysis uses Python, NumPy, Pandas, and Matplotlib. The full simulation is in:\npython/blog_post8_simulation.py\nRunning the script reproduces all three figures and saves the simulation results in data/derived/. A fixed random seed is used so the results can be reproduced."
-  },
-  {
-    "objectID": "blog/posts/post8/index.html#one-bootstrap-interval",
-    "href": "blog/posts/post8/index.html#one-bootstrap-interval",
-    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
-    "section": "One bootstrap interval",
-    "text": "One bootstrap interval\nI simulated weekly working hours from a normal distribution with a mean of 40 and a standard deviation of 8. Since I chose the population, I know the true mean is exactly 40, so I can check whether an interval catches it.\nI drew one sample of 150 observations. Its mean was 40.527 hours. Then I bootstrapped it: I drew 150 observations with replacement from that sample, took the mean, and repeated this 1,000 times.\n\n\n\nBootstrap distribution of sample means.\n\n\nFigure 1. Means from 1,000 bootstrap resamples. Dashed lines mark the 95% interval; the green line is the true mean.\nThe 2.5th and 97.5th percentiles of these means give a 95% confidence interval of [39.205, 41.857]. It contains 40, but one interval getting it right doesn’t show the method works 95% of the time."
-  },
-  {
-    "objectID": "blog/posts/post8/index.html#the-same-idea-behind-p-values",
-    "href": "blog/posts/post8/index.html#the-same-idea-behind-p-values",
-    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
-    "section": "The same idea behind p-values",
-    "text": "The same idea behind p-values\nRepeated sampling also explains p-values. Using \\(\\mu\\) for the population mean, I tested whether average weekly hours equal 40:\n\\[H_0: \\mu = 40\\]\nTo keep it simple, I treated the standard deviation of 8 as known and used a two-sided z-test. I simulated 20,000 samples from a population where this null hypothesis is true and computed a z-statistic for each.\n\n\n\nSimulated null distribution with rejection regions and p-value tails.\n\n\nFigure 3. Simulated z-statistics under the null hypothesis. The rejection regions are beyond ±1.96, while the darker tails show outcomes at least as extreme as the observed z-statistic.\nAt the 5% level, we reject when z is below −1.96 or above 1.96. That happened in 4.77% of the simulated samples. Every one of those rejections is a Type I error, since the null was true every time. A 5% test is built to make that mistake about 5% of the time.\nThen I drew one sample from a population whose real mean was 41.2. Its mean was 41.405 hours, giving a z-statistic of 2.152 and a simulated two-sided p-value of 0.0300, so I rejected the null.\nThat 0.03 means a result at least this extreme would show up about 3% of the time if the true mean were 40. It isn’t the probability that the true mean is 40."
-  },
-  {
-    "objectID": "blog/posts/post9/index.html",
-    "href": "blog/posts/post9/index.html",
-    "title": "Does Tree Depth Matter for Stock Picking?",
+    "objectID": "blog/index.html",
+    "href": "blog/index.html",
+    "title": "Blog",
     "section": "",
-    "text": "I started with the stock prediction model from class and tried making its trees shallower. Then I went the other way and made them deeper. The shallowest model had the smallest forecast error of the three, and its portfolio finished with the most money. But if all I wanted was a forecast for the next month, I would have been better off guessing a 0% return every time."
-  },
-  {
-    "objectID": "blog/posts/post9/index.html#one-change-to-the-classroom-model",
-    "href": "blog/posts/post9/index.html#one-change-to-the-classroom-model",
-    "title": "Did Shallower Trees Pick Better Stocks?",
-    "section": "One change to the classroom model",
-    "text": "One change to the classroom model\nThe original XGBoost model used recent stock returns, volatility, trading volume, and other price data to forecast returns about a month ahead. It ranked stocks by their forecasts and built a portfolio from the top ten. In the original backtest shown in the assignment handout, that portfolio beat SPY. That was one test period, though, so it didn’t tell us whether the model would keep beating the market.\nI changed the maximum tree depth from 5 to 2. A deeper tree can split the data more times and pick up more specific patterns. That might help if those patterns repeat. But stock prices also move on things the model hasn’t seen, like a surprise earnings report. A pattern that looks useful in training might not help much with the next month’s returns. I kept the inputs, number of trees, and learning rate the same so I could compare the two depths directly.\nI used Yahoo Finance data for the 95 stocks on the original list and for SPY. Both models trained on 33,725 stock-day observations and were tested on the same 66,595 observations starting in January 2024. I left out any training observation whose return wasn’t fully known by the end of 2023. That way, neither model could learn from returns that came in during the test period."
-  },
-  {
-    "objectID": "blog/posts/post9/index.html#the-zero-forecast-was-hard-to-beat",
-    "href": "blog/posts/post9/index.html#the-zero-forecast-was-hard-to-beat",
-    "title": "Did Shallower Trees Pick Better Stocks?",
-    "section": "The zero forecast was hard to beat",
-    "text": "The zero forecast was hard to beat\nI measured forecast accuracy by taking the absolute difference between the predicted and actual return, then averaging across all the test observations. Lower is better.\n\n\n\nForecast\nMean absolute error (percentage points)\n\n\n\n\nClassroom XGBoost, depth 5\n6.87\n\n\nShallower XGBoost, depth 2\n6.65\n\n\nAlways predict 0%\n6.48\n\n\n\nThe shallower trees cut the average error by 0.22 percentage points. Still, guessing zero came out ahead of both models. The returns weren’t usually zero. It was just a better guess on average under this measure."
-  },
-  {
-    "objectID": "blog/posts/post9/index.html#the-portfolio-comparison-looked-different",
-    "href": "blog/posts/post9/index.html#the-portfolio-comparison-looked-different",
-    "title": "Did Shallower Trees Pick Better Stocks?",
-    "section": "The portfolio comparison looked different",
-    "text": "The portfolio comparison looked different\nTo see what the predictions were worth as a stock-picking rule, I took the ten highest-ranked stocks from each model every 19 trading days. I kept the classroom weighting rule, which gives more weight to stocks with higher positive forecasts. Both portfolios and SPY used the same holding dates. I assumed a cost of 0.10% per buy or sell, with each model portfolio sold and rebuilt each period and SPY bought and held.\n\n\n\nGrowth of $1 for both XGBoost portfolios and SPY after assumed trading costs.\n\n\nFigure 1. Growth of $1 over 37 holding periods, from January 3, 2024, to October 22, 2026. The lines show portfolio values after assumed trading costs.\nAfter costs, $1 grew to about $2.27 with the shallower model, $1.87 with the classroom model, and $1.68 with SPY. The zero forecast doesn’t appear here because it gives every stock the same score, so it can’t tell me which ten to pick.\nThe two results measure different things. The error table penalizes the model for getting the size of a return wrong, even if it correctly ranks one stock above another. The portfolio only holds a small subset of stocks, and its return also depends on how much weight each stock gets. So the higher portfolio return tells me the shallower model’s trading rule did better in this test, not that it ranked stocks better on every date.\nWhat I’d want to check next is whether the result survives a different test period. This backtest covers one stretch of the market and uses a fixed stock list. It also doesn’t tell me whether the extra return was enough to compensate for the risk of holding a concentrated portfolio. For this sample, making the model simpler helped, but the zero forecast is a good reminder of how little that improvement tells me about any individual stock’s next return."
-  },
-  {
-    "objectID": "blog/posts/post9/index.html#data-and-code",
-    "href": "blog/posts/post9/index.html#data-and-code",
-    "title": "Does Tree Depth Matter for Stock Picking?",
-    "section": "Data and code",
-    "text": "Data and code\nDaily price data came from Yahoo Finance through tidyquant. From the project root, run source(\"R/blog_post9_analysis.R\"). The script reads data/raw/blog9_market_data.rds, writes the two result tables to data/derived/, and saves the backtest figure to images/."
-  },
-  {
-    "objectID": "blog/posts/post9/index.html#the-portfolio-told-a-different-story",
-    "href": "blog/posts/post9/index.html#the-portfolio-told-a-different-story",
-    "title": "Did Shallower Trees Pick Better Stocks?",
-    "section": "The portfolio told a different story",
-    "text": "The portfolio told a different story\nEvery 19 trading days, I ranked the stocks by each model’s forecast and took the top ten. Higher positive forecasts got more weight. I used the same holding dates for both model portfolios and for SPY. I assumed a cost of 0.10% per buy or sell. The model portfolios were sold and rebuilt each period, while SPY was bought at the start and sold at the end.\n\n\n\nGrowth of $1 for both XGBoost portfolios and SPY after assumed trading costs.\n\n\nFigure 1. Growth of $1 after assumed trading costs over 37 holding periods, from January 3, 2024, to October 22, 2026.\nAfter costs, $1 grew to about $2.27 with the shallower model, $1.87 with the classroom model, and $1.68 with SPY. I left the zero forecast out of the portfolio comparison because it gives every stock the same score. It doesn’t tell me which ten to choose.\nSay a model predicts that stock A will gain 8% and stock B will gain 5%. If they actually gain 3% and 1%, the model was off on both returns. But it still put the better stock first. That’s why I looked at the forecast errors and the portfolio returns separately.\nThe shallower model ended up with more money in this backtest. That doesn’t show it ranked stocks better every time, or that the extra return was worth the risk of holding a concentrated portfolio. I’d want to try it over another period before drawing a broader conclusion. For this sample, though, the distinction was clear. The shallower model did better at picking a portfolio, while zero was still the best guess for the size of an individual stock’s return on average."
-  },
-  {
-    "objectID": "blog/posts/post9/index.html#changing-the-tree-depth",
-    "href": "blog/posts/post9/index.html#changing-the-tree-depth",
-    "title": "Does Tree Depth Matter for Stock Picking?",
-    "section": "Changing the tree depth",
-    "text": "Changing the tree depth\nThe original XGBoost model used recent returns, volatility, trading volume, and other price data to predict stock returns about a month ahead. It ranked the stocks by their predicted returns and built a portfolio from the top ten. In the example from the assignment, the portfolio beat SPY, but that was just one backtest.\nThe classroom model used a maximum tree depth of 5. I lowered it to 2 and, as a follow-up, raised it to 8. A deeper tree can split the data more times and pick up more specific patterns. That can help if the patterns repeat. But short-term returns also react to things that aren’t in past prices, like an unexpected earnings report. A pattern that fits the training data may not help with the next month’s returns.\nI kept the inputs, number of trees, and learning rate the same. I used daily prices from Yahoo Finance for the 95 stocks on the classroom list and for SPY. All three models trained on the same 33,725 stock-day observations and were tested on the same 66,595 observations starting in January 2024. I left out any training record whose actual return wasn’t fully known by the end of 2023."
-  },
-  {
-    "objectID": "blog/posts/post9/index.html#could-any-model-beat-a-guess-of-0",
-    "href": "blog/posts/post9/index.html#could-any-model-beat-a-guess-of-0",
-    "title": "Does Tree Depth Matter for Stock Picking?",
-    "section": "Could any model beat a guess of 0%?",
-    "text": "Could any model beat a guess of 0%?\nI measured forecast accuracy by taking the absolute difference between each forecast and the actual return, then averaging those differences. For example, if a model predicts a 2% gain and the stock gains 5%, the error is 3 percentage points.\n\n\n\nForecast\nMean absolute error (percentage points)\n\n\n\n\nXGBoost, depth 2\n6.65\n\n\nClassroom XGBoost, depth 5\n6.87\n\n\nXGBoost, depth 8\n7.02\n\n\nAlways predict a 0% return\n6.48\n\n\n\nCompared with the classroom model, going shallower reduced the average error by 0.22 percentage points. Going deeper increased it by 0.15 percentage points. Still, all three models lost to the same simple guess that each stock would neither gain nor lose value over the forecast period."
-  },
-  {
-    "objectID": "blog/posts/post9/index.html#what-happened-when-i-used-the-forecasts-to-pick-stocks",
-    "href": "blog/posts/post9/index.html#what-happened-when-i-used-the-forecasts-to-pick-stocks",
-    "title": "Does Tree Depth Matter for Stock Picking?",
-    "section": "What happened when I used the forecasts to pick stocks?",
-    "text": "What happened when I used the forecasts to pick stocks?\nEvery 19 trading days, I took each model’s ten highest-ranked stocks and gave more weight to stocks with higher positive forecasts. The three portfolios and SPY used the same holding dates. I assumed a cost of 0.10% per buy or sell. Each model portfolio was sold and rebuilt every period, while SPY was bought at the start and sold at the end.\n\n\n\nGrowth of $1 for three XGBoost portfolios and SPY after assumed trading costs.\n\n\nFigure 1. Growth of $1 after assumed trading costs over 37 holding periods, from January 3, 2024, to October 22, 2026.\nAfter costs, $1 grew to about $2.27 at depth 2, $1.87 at depth 5, and $1.70 at depth 8. SPY finished at $1.68. The 0% forecast isn’t on the chart because it gives every stock the same score and doesn’t tell me which ones to pick.\nA model can get the size of a return wrong and still put the better stock first. If it predicts that A will gain 8% and B will gain 5%, but they actually gain 3% and 1%, both forecasts are off. It still puts A ahead of B. My backtest also depends on how much money each model puts into each stock, so a higher portfolio return doesn’t prove that the model ranked stocks better every time.\nOf the three depths I tried, depth 2 had the lowest forecast error and the highest portfolio return. I’d want to test it on another period before calling it a better model in general. This was one backtest with a fixed stock list, and I didn’t test whether the extra return made up for the risk of holding a concentrated portfolio. The result I’d keep from this experiment is that a model can be useful for picking a portfolio in a backtest even when a flat guess is more accurate at predicting individual returns."
+    "text": "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis\n\n\nUsing a Bayesian SVAR to study how inflation and industrial production respond to monetary policy shocks.\n\n\n\n\n\nDec 12, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nCan Past Payment Behavior Predict Credit Card Default?\n\n\nComparing logistic regression and random forests to predict credit card default.\n\n\n\n\n\nDec 7, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDoes Tree Depth Matter for Stock Picking?\n\n\nI tested three tree depths in our classroom XGBoost model and compared their forecasts and portfolio returns.\n\n\n\n\n\nNov 15, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDoes a 95% Confidence Interval Really Contain the Truth 95% of the Time?\n\n\nUsing Python simulations to understand bootstrap confidence intervals and hypothesis testing.\n\n\n\n\n\nNov 2, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nDid Poorer Countries Catch Up in Life Expectancy Between 2000 and 2023?\n\n\nExploring income and life expectancy using World Bank data and Plotly.\n\n\n\n\n\nOct 26, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nMatching Generations with SQL: How Much Does Income Persist Across Generations?\n\n\nUsing Python and SQL to study intergenerational earnings mobility with NLSY data.\n\n\n\n\n\nOct 23, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhere Is Poverty Concentrated in Pennsylvania?\n\n\nExploring county-level poverty rates across Pennsylvania using Census data and Python.\n\n\n\n\n\nOct 19, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Much Has the Federal Minimum Wage Lost in Purchasing Power?\n\n\n\n\n\n\n\n\nOct 5, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nHow Unequal Was the COVID-19 Unemployment Shock Across Education Groups?\n\n\n\n\n\n\n\n\nSep 28, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Skills Show Up Most in Data, AI, and ML Jobs?\n\n\n\n\n\n\n\n\nSep 20, 2026\n\n\n\n\n\n\n\n\n\n\n\n\nWhat Does a p-Value Really Mean?\n\n\nUnderstanding p-values through a simple coin-flipping experiment.\n\n\n\n\n\nSep 9, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "blog/posts/post10/index.html",
@@ -894,5 +460,229 @@
     "title": "Can Past Payment Behavior Predict Credit Card Default?",
     "section": "Data and Code",
     "text": "Data and Code\n\nData: UCI Default of Credit Card Clients\nData preparation: R/blog_post10_data.R\nModel training and evaluation: R/blog_post10_analysis.R\nVisualizations: R/blog_post10_visualization.R\n\nThe analysis uses R with tidymodels and ranger. The random forest settings were chosen with cross-validation on the training set, and the models were evaluated on a separate test set."
+  },
+  {
+    "objectID": "blog/posts/post2/index.html",
+    "href": "blog/posts/post2/index.html",
+    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
+    "section": "",
+    "text": "There are a lot of things someone interested in data or AI could spend time learning. Python and SQL are obvious examples, but there are also cloud platforms, databases, machine learning libraries, and newer tools related to LLMs.\nInstead of looking at another list of “top skills,” I wanted to see what employers were actually mentioning in job posts.\nMy question was:\nI used R and rvest to scrape the September 2026 Hacker News “Who is hiring?” thread."
+  },
+  {
+    "objectID": "blog/posts/post2/index.html#getting-the-data",
+    "href": "blog/posts/post2/index.html#getting-the-data",
+    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
+    "section": "Getting the Data",
+    "text": "Getting the Data\nThe Hacker News thread works well for this because the job posts are available directly on the webpage and do not require a login.\nI first downloaded the page and saved a copy of the HTML.\n\nlibrary(rvest)\nlibrary(here)\nlibrary(xml2)\n\nhn_url &lt;- \"https://news.ycombinator.com/item?id=49522897\"\n\npage &lt;- read_html(hn_url)\n\nraw_html_file &lt;- here(\n  \"data\",\n  \"raw\",\n  \"hn_who_is_hiring_sep2026.html\"\n)\n\nxml2::write_html(\n  page,\n  raw_html_file\n)\n\nSaving the HTML was useful because I could keep working with the same version of the page instead of downloading it again every time I ran the code.\nI then selected the comment rows from the page.\n\ncomment_rows &lt;- page |&gt;\n  html_elements(\"tr.athing.comtr\")\n\nHacker News includes both original job posts and replies underneath them. I used the comment indentation level to remove the replies and keep only the top-level posts.\nAfter doing that, I had 261 hiring posts.\nOne thing to keep in mind is that one post can advertise more than one position. Because of that, I treat each company post as one observation rather than each individual job opening."
+  },
+  {
+    "objectID": "blog/posts/post2/index.html#finding-data-ai-and-ml-jobs",
+    "href": "blog/posts/post2/index.html#finding-data-ai-and-ml-jobs",
+    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
+    "section": "Finding Data, AI, and ML Jobs",
+    "text": "Finding Data, AI, and ML Jobs\nMy first idea was to search the entire job description for words such as “AI,” “data,” and “machine learning.” The problem is that this can include posts that are not actually hiring for those types of roles.\nFor example, a company could mention AI when describing its product but only be hiring a general software engineer.\nTo make the filter more specific, I only looked at the first 350 characters of each post. The beginning usually contains the company name and the positions being advertised.\nI then searched that section for titles such as Data Scientist, Data Engineer, Data Analyst, Machine Learning Engineer, AI Engineer, and Research Scientist.\n\njobs_raw &lt;- jobs_raw |&gt;\n  mutate(\n    role_zone = str_sub(text, 1, 350)\n  )\n\ndata_jobs &lt;- jobs_raw |&gt;\n  filter(\n    str_detect(\n      role_zone,\n      data_role_pattern\n    )\n  )\n\nThis left me with 39 Data, AI, or ML-related hiring posts out of the original 261.\nThe filtering was done automatically using the same rule for every post."
+  },
+  {
+    "objectID": "blog/posts/post2/index.html#which-technologies-show-up-most",
+    "href": "blog/posts/post2/index.html#which-technologies-show-up-most",
+    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
+    "section": "Which Technologies Show Up Most?",
+    "text": "Which Technologies Show Up Most?\nFor those posts, I searched the full text for a set of technologies such as Python, SQL, AWS, GCP, PostgreSQL, Docker, Kubernetes, PyTorch, and LLMs.\nI counted each technology only once per post. So if one company mentioned Python several times, it still only counted as one Python observation.\nHere is what I found:\n\n\n\n\n\nTechnologies mentioned most often in Data, AI, and ML-related Hacker News hiring posts.\n\n\n\n\nPython stands out pretty clearly. It appeared in 19 of the 39 posts, or about 48.7%.\nLLMs were second at about 35.9%.\nGCP, PostgreSQL, and PyTorch each appeared in about 12.8% of the posts.\nOne result I did not expect was SQL. The exact word “SQL” only appeared in about 7.7% of the posts.\nThat does not mean SQL is unimportant. Some companies listed PostgreSQL or Snowflake instead of explicitly writing “SQL.” I kept them separate because I wanted the results to reflect what was actually written in the posts."
+  },
+  {
+    "objectID": "blog/posts/post2/index.html#what-i-would-learn-first",
+    "href": "blog/posts/post2/index.html#what-i-would-learn-first",
+    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
+    "section": "What I Would Learn First",
+    "text": "What I Would Learn First\nIf I were using these results to decide what to study, Python would be the easiest place to start. It showed up in almost half of the relevant posts and can be used across data science, machine learning, and data engineering.\nThe number of LLM mentions also stood out to me. More than one-third of the posts mentioned LLM-related technology, which shows how common it has become in this particular group of tech companies.\nAfter Python, I would probably focus on a mix of database and cloud skills rather than trying to learn every machine learning library at once. PostgreSQL, GCP, AWS, and Azure all appeared in the sample.\nFor someone more interested in AI and machine learning specifically, PyTorch and experience working with LLMs also seem useful based on these postings."
+  },
+  {
+    "objectID": "blog/posts/post2/index.html#limitations",
+    "href": "blog/posts/post2/index.html#limitations",
+    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
+    "section": "Limitations",
+    "text": "Limitations\nThis is a fairly small sample. It only uses one month of Hacker News job posts, and Hacker News has a lot of startups and technology companies. The results should not be treated as a picture of the entire job market.\nThe posts also come from different countries, so this is not specifically a study of U.S. employers.\nAnother limitation is that a technology appearing in a post does not always mean it is required. Sometimes companies describe their current tech stack even when they are not asking applicants to already know every tool.\nFinally, my filter depends on specific job titles. A relevant job with an unusual title could be missed."
+  },
+  {
+    "objectID": "blog/posts/post2/index.html#takeaway",
+    "href": "blog/posts/post2/index.html#takeaway",
+    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
+    "section": "Takeaway",
+    "text": "Takeaway\nFor this Hacker News sample, Python was by far the most commonly mentioned technology in Data, AI, and ML-related hiring posts. LLMs also appeared surprisingly often, while cloud platforms, databases, and machine learning tools showed up across a smaller share of posts.\nThe main thing I took from this is that looking directly at job postings can be more useful than relying on generic lists of “skills you need.” It gives a more concrete idea of what companies are actually mentioning right now."
+  },
+  {
+    "objectID": "blog/posts/post2/index.html#source",
+    "href": "blog/posts/post2/index.html#source",
+    "title": "What Skills Show Up Most in Data, AI, and ML Jobs?",
+    "section": "Source",
+    "text": "Source\nHacker News, Ask HN: Who is hiring? (September 2026)."
+  },
+  {
+    "objectID": "blog/posts/post4/index.html",
+    "href": "blog/posts/post4/index.html",
+    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
+    "section": "",
+    "text": "The federal minimum wage is still $7.25 per hour, the same rate set in July 2009. I knew it had not changed for a long time, but I wanted to see how different that number looks once inflation is taken into account.\nI use monthly FRED data to look at the minimum wage in three ways. First, I plot the nominal federal minimum wage since 1938. Then I adjust it for inflation. Finally, I ask a simpler counterfactual question: if the $7.25 rate from July 2009 had only kept pace with CPI, where would it be now?"
+  },
+  {
+    "objectID": "blog/posts/post4/index.html#introduction",
+    "href": "blog/posts/post4/index.html#introduction",
+    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
+    "section": "",
+    "text": "The federal minimum wage is still $7.25 per hour, the same rate set in July 2009. I knew it had not changed for a long time, but I wanted to see how different that number looks once inflation is taken into account.\nI use monthly FRED data to look at the minimum wage in three ways. First, I plot the nominal federal minimum wage since 1938. Then I adjust it for inflation. Finally, I ask a simpler counterfactual question: if the $7.25 rate from July 2009 had only kept pace with CPI, where would it be now?"
+  },
+  {
+    "objectID": "blog/posts/post4/index.html#data",
+    "href": "blog/posts/post4/index.html#data",
+    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
+    "section": "Data",
+    "text": "Data\nI downloaded two monthly series directly from FRED using the fredr package: the federal minimum wage (FEDMINNFRWG) and the Consumer Price Index for All Urban Consumers (CPIAUCNS).\nI originally planned to express the real minimum wage in 2025 dollars. While checking the data, I found that the October 2025 CPI observation was missing in the FRED data I downloaded. Rather than use an incomplete year as the base, I switched to 2024, which has all twelve monthly observations.\nThe real minimum wage is calculated as:\n\\[\n\\text{Real Minimum Wage}_t\n=\n\\text{Nominal Minimum Wage}_t\n\\times\n\\frac{\\text{Average CPI in 2024}}{\\text{CPI}_t}\n\\]\nThis puts wages from different years into the same purchasing-power units."
+  },
+  {
+    "objectID": "blog/posts/post4/index.html#how-has-the-nominal-minimum-wage-changed",
+    "href": "blog/posts/post4/index.html#how-has-the-nominal-minimum-wage-changed",
+    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
+    "section": "How Has the Nominal Minimum Wage Changed?",
+    "text": "How Has the Nominal Minimum Wage Changed?\nThe first figure shows the federal minimum wage in current dollars.\n\n\n\n\n\nFederal minimum wage in current dollars, 1938–2026.\n\n\n\n\nThe step pattern is what I would expect from a policy variable. The wage stays fixed for long periods and then jumps when a new federal rate takes effect.\nOne detail I noticed from the monthly data is that the minimum wage was still $6.55 in June 2009 and increased to $7.25 in July. It has remained at $7.25 ever since.\nThat $7.25 line looks flat after 2009, which is exactly why I wanted to adjust it for inflation."
+  },
+  {
+    "objectID": "blog/posts/post4/index.html#what-changes-after-adjusting-for-inflation",
+    "href": "blog/posts/post4/index.html#what-changes-after-adjusting-for-inflation",
+    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
+    "section": "What Changes After Adjusting for Inflation?",
+    "text": "What Changes After Adjusting for Inflation?\nThe second figure shows the same minimum wage after converting it to 2024 dollars.\n\n\n\n\n\nFederal minimum wage adjusted to 2024 dollars.\n\n\n\n\nThe highest real value in the series occurs in February 1968, when the $1.60 federal minimum wage was worth about $14.68 in 2024 dollars.\nAfter that, the real series repeatedly rises when the nominal minimum wage is increased and then falls as prices continue to increase. By August 2026, $7.25 had a real value of only about $6.79 in 2024 dollars.\nWhat surprised me more was that the peak came all the way back in 1968. The nominal wage has gone up since then, but that does not mean workers at the federal minimum wage can buy more with it."
+  },
+  {
+    "objectID": "blog/posts/post4/index.html#what-if-7.25-had-kept-up-with-inflation",
+    "href": "blog/posts/post4/index.html#what-if-7.25-had-kept-up-with-inflation",
+    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
+    "section": "What If $7.25 Had Kept Up with Inflation?",
+    "text": "What If $7.25 Had Kept Up with Inflation?\nI then used July 2009 as a starting point and asked what the federal minimum wage would look like if it had increased at the same rate as CPI.\n\\[\n\\text{Inflation-Adjusted Wage}_t\n=\n7.25\n\\times\n\\frac{\\text{CPI}_t}{\\text{CPI}_{July\\ 2009}}\n\\]\n\n\n\n\n\nActual federal minimum wage compared with a CPI-adjusted version of the July 2009 wage.\n\n\n\n\nBoth lines begin at $7.25 in July 2009. After that, the actual federal minimum wage stays flat while the CPI-adjusted line keeps rising.\nBy August 2026, maintaining the purchasing power of the July 2009 wage would require about $11.28 per hour. The actual federal minimum wage was still $7.25.\nI use $11.30 only as a purchasing-power comparison, not as an estimate of what the minimum wage should be."
+  },
+  {
+    "objectID": "blog/posts/post4/index.html#takeaway",
+    "href": "blog/posts/post4/index.html#takeaway",
+    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
+    "section": "Takeaway",
+    "text": "Takeaway\nI already knew the federal minimum wage had been stuck at $7.25 since 2009. What I didn’t expect was how much its purchasing power had fallen. In 2024 dollars it’s now worth less than half of what it was in 1968.\nOne caveat is that I only looked at the federal rate, and plenty of states set a higher one, so this isn’t what every minimum-wage worker actually faces. Next time I’d want to bring state minimums in."
+  },
+  {
+    "objectID": "blog/posts/post4/index.html#source",
+    "href": "blog/posts/post4/index.html#source",
+    "title": "How Much Has the Federal Minimum Wage Lost in Purchasing Power?",
+    "section": "Source",
+    "text": "Source\nFederal Reserve Bank of St. Louis, FRED.\nThe data were downloaded directly in R using the fredr package.\nSeries used:\n\nFederal Minimum Hourly Wage (FEDMINNFRWG)\nConsumer Price Index for All Urban Consumers (CPIAUCNS)"
+  },
+  {
+    "objectID": "blog/posts/post6/index.html",
+    "href": "blog/posts/post6/index.html",
+    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
+    "section": "",
+    "text": "If you know how much a mother earns, how much does that tell you about what her children will earn as adults?\nEconomists call this intergenerational income mobility. I wanted to measure it myself with longitudinal data, which follow the same people over many years.\nThe tricky part was linking mothers and children across two datasets. I used SQL to match them and then estimated the intergenerational earnings elasticity (IGE). I also wanted to see whether using several years of earnings instead of one would change the answer."
+  },
+  {
+    "objectID": "blog/posts/post6/index.html#why-i-did-this",
+    "href": "blog/posts/post6/index.html#why-i-did-this",
+    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
+    "section": "",
+    "text": "If you know how much a mother earns, how much does that tell you about what her children will earn as adults?\nEconomists call this intergenerational income mobility. I wanted to measure it myself with longitudinal data, which follow the same people over many years.\nThe tricky part was linking mothers and children across two datasets. I used SQL to match them and then estimated the intergenerational earnings elasticity (IGE). I also wanted to see whether using several years of earnings instead of one would change the answer."
+  },
+  {
+    "objectID": "blog/posts/post6/index.html#data",
+    "href": "blog/posts/post6/index.html#data",
+    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
+    "section": "Data",
+    "text": "Data\nI used two National Longitudinal Surveys:\n\nNLSY79, which has followed a group of Americans since 1979.\nNLSY79 Child and Young Adult (NLSCYA), which follows the biological children of the women in NLSY79.\n\nEach child record includes the mother’s ID, so the two datasets can be linked.\nFor mothers, I used wage and salary earnings from the 1998, 2000, 2002, and 2004 surveys. For children, I used 2012, 2014, 2016, 2018, and 2020. The earnings usually refer to the year before the survey, so I converted them to 2024 dollars using that year’s CPI-U.\nFor the main analysis, I only used earnings between ages 30 and 40, and both mother and child needed at least two years of positive earnings."
+  },
+  {
+    "objectID": "blog/posts/post6/index.html#matching-mothers-and-children-with-sql",
+    "href": "blog/posts/post6/index.html#matching-mothers-and-children-with-sql",
+    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
+    "section": "Matching mothers and children with SQL",
+    "text": "Matching mothers and children with SQL\nThe original datasets have thousands of variables. In Python, I kept just the IDs, ages, and earnings, then reshaped the data so each row is one person in one survey year.\nI loaded the records into SQLite as two tables: mother_income and child_income.\n\nStep 1: Link the IDs\nFirst, I matched children to their mothers with an INNER JOIN:\nSELECT DISTINCT\n    c.child_id,\n    c.mother_id\nFROM child_income AS c\nINNER JOIN mother_income AS m\n    ON c.mother_id = m.mother_id;\nJOIN connects the two tables on mother ID, and DISTINCT removes the duplicate pairs that come from having several survey years per person.\nThis first match covered 11,551 children, though many of them didn’t have enough valid earnings to use.\n\n\nStep 2: Calculate average earnings\nNext, I used GROUP BY and AVG() to get each person’s average earnings.\nHere’s a simplified version of the query for mothers:\nSELECT\n    m.mother_id,\n    AVG(m.earnings * (313.689 / p.cpi)) AS average_earnings\nFROM mother_income AS m\nJOIN cpi AS p\n    ON m.year - 1 = p.income_year\nWHERE m.age BETWEEN 30 AND 40\n  AND m.earnings &gt; 0\nGROUP BY m.mother_id\nHAVING COUNT(*) &gt;= 2;\nThe CPI join puts earnings in 2024 dollars. GROUP BY groups each mother’s records, and HAVING keeps only mothers with at least two valid years.\nI ran the same steps for children and joined the two results. The final sample has 789 mother-child pairs from 620 mothers."
+  },
+  {
+    "objectID": "blog/posts/post6/index.html#estimating-the-ige",
+    "href": "blog/posts/post6/index.html#estimating-the-ige",
+    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
+    "section": "Estimating the IGE",
+    "text": "Estimating the IGE\nI regressed the child’s log earnings on the mother’s log earnings:\n\\[\n\\ln(Y_{\\text{child}}) = \\alpha + \\beta \\ln(Y_{\\text{mother}}) + \\varepsilon\n\\]\n\\(\\beta\\) is the IGE. An IGE of 0.25 means mothers who earn 1% more tend to have children who earn about 0.25% more.\nI ran this twice on the same 789 pairs, once with single-year earnings and once with multi-year averages, clustering standard errors by mother.\n\n\n\nComparison of single-year and multi-year IGE estimates.\n\n\nFigure 1. Estimated IGE using single-year and multi-year average earnings. Error bars show 95% confidence intervals.\nUsing each person’s most recent valid year, the IGE is 0.204. Using the average across several years, it goes up to 0.250, about 22% higher.\nAny single year might be unusual because of a job change, a stretch of unemployment, or a bonus. That kind of noise in mothers’ earnings would push the IGE toward zero, and averaging several years should reduce it.\nI haven’t formally tested whether the two estimates are significantly different, though, so I can’t say measurement error accounts for the whole gap."
+  },
+  {
+    "objectID": "blog/posts/post6/index.html#does-the-childs-age-matter",
+    "href": "blog/posts/post6/index.html#does-the-childs-age-matter",
+    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
+    "section": "Does the child’s age matter?",
+    "text": "Does the child’s age matter?\nThe other concern is life-cycle bias. Earnings change with age, so measuring children’s earnings early in their careers could give a different estimate.\nTo check, I used 2,151 child-year observations from the same 789 children and let the IGE vary with age, controlling for survey year.\n\n\n\nEstimated IGE across children’s ages.\n\n\nFigure 2. Model-implied IGE across ages 25–40, with 95% confidence intervals.\nThe IGE rises a little, from 0.230 at age 25 to 0.267 at age 40.\nBut the age interaction is not statistically significant (p = 0.746). The confidence intervals are wide, and there are only four observations at age 40. The line also assumes a straight-line relationship with age instead of estimating the IGE separately at each age.\nSo in this sample, I didn’t find significant evidence that the IGE changes with age."
+  },
+  {
+    "objectID": "blog/posts/post6/index.html#takeaways",
+    "href": "blog/posts/post6/index.html#takeaways",
+    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
+    "section": "Takeaways",
+    "text": "Takeaways\nAveraging earnings over several years gave a higher IGE than using a single year. How you measure earnings can change what you conclude about mobility.\nSQL was what made the linking work: it connected mothers and children and collapsed their repeated earnings records before I ran any regressions.\nA few caveats. The sample is only mothers and their biological children, and requiring positive earnings affects who ends up in it. And these are associations, not causal effects.\nThe thing I’ll remember most is how much of the work was in matching and preparing the data, not in the final regression."
+  },
+  {
+    "objectID": "blog/posts/post6/index.html#data-sources-and-code",
+    "href": "blog/posts/post6/index.html#data-sources-and-code",
+    "title": "Matching Generations with SQL: How Much Does Income Persist Across Generations?",
+    "section": "Data Sources and Code",
+    "text": "Data Sources and Code\n\nNLSY79\nNLSY79 Child and Young Adult\nBLS Consumer Price Index\n\nThe analysis uses Python, SQLite, Pandas, Statsmodels, and Matplotlib.\n\npython/blog_post6_download.py downloads the original NLS data.\npython/blog_post6_analysis.py prepares the data, does the SQL matching, estimates the IGE, and makes both figures.\n\nThe individual-level NLS data are not included in the public repo."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html",
+    "href": "blog/posts/post8/index.html",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "",
+    "text": "When I see a 95% confidence interval in an economics paper, my first instinct is to read it as “there’s a 95% chance the true value is in here.” That’s not what the frequentist definition says. The 95% describes the method: if we repeated the sampling many times, about 95% of the intervals would contain the true value.\nI wanted to watch this happen instead of memorizing it, so I ran a few simulations in Python."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#why-i-wanted-to-test-this",
+    "href": "blog/posts/post8/index.html#why-i-wanted-to-test-this",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "",
+    "text": "When I see a 95% confidence interval in an economics paper, my first instinct is to read it as “there’s a 95% chance the true value is in here.” That’s not what the frequentist definition says. The 95% describes the method: if we repeated the sampling many times, about 95% of the intervals would contain the true value.\nI wanted to watch this happen instead of memorizing it, so I ran a few simulations in Python."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#one-bootstrap-interval",
+    "href": "blog/posts/post8/index.html#one-bootstrap-interval",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "One bootstrap interval",
+    "text": "One bootstrap interval\nI simulated weekly working hours from a normal distribution with a mean of 40 and a standard deviation of 8. Since I chose the population, I know the true mean is exactly 40, so I can check whether an interval catches it.\nI drew one sample of 150 observations. Its mean was 40.527 hours. Then I bootstrapped it: I drew 150 observations with replacement from that sample, took the mean, and repeated this 1,000 times.\n\n\n\nBootstrap distribution of sample means.\n\n\nFigure 1. Means from 1,000 bootstrap resamples. Dashed lines mark the 95% interval; the green line is the true mean.\nThe 2.5th and 97.5th percentiles of these means give a 95% confidence interval of [39.205, 41.857]. It contains 40, but one interval getting it right doesn’t show the method works 95% of the time."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#does-the-95-hold-up",
+    "href": "blog/posts/post8/index.html#does-the-95-hold-up",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "Does the 95% hold up?",
+    "text": "Does the 95% hold up?\nSo I repeated the whole process 1,000 times. Each round used a fresh sample of 150, its own 1,000 bootstrap resamples, and a new interval. Then I checked whether that interval contained 40.\n\n\n\nCoverage of bootstrap confidence intervals across repeated experiments.\n\n\nFigure 2. The first 80 intervals. Green ones contain the true mean; red ones miss it. The coverage rate uses all 1,000.\n945 of the 1,000 intervals contained the true mean and 55 missed it, a coverage rate of 94.5%.\nEvery sample came from the same population, yet every interval was different. Some sat high, some low, and a few missed 40 entirely. That’s what the 95% is about. The true mean never moves; the intervals do. The 95% is how often the method catches it across repeated samples. Any single interval either contains 40 or it doesn’t.\nGetting 94.5% instead of exactly 95% is normal. Some of that is random variation, and the bootstrap doesn’t guarantee exact coverage anyway."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#the-same-idea-behind-p-values",
+    "href": "blog/posts/post8/index.html#the-same-idea-behind-p-values",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "The same idea behind p-values",
+    "text": "The same idea behind p-values\nRepeated sampling also explains p-values. Using \\(\\mu\\) for the population mean, I tested whether average weekly hours equal 40:\n\\[H_0: \\mu = 40\\]\nTo keep it simple, I treated the standard deviation of 8 as known and used a two-sided z-test. I simulated 20,000 samples from a population where this null hypothesis is true and computed a z-statistic for each.\n\n\n\nSimulated null distribution with rejection regions and p-value tails.\n\n\nFigure 3. Simulated z-statistics under the null hypothesis. The rejection regions are beyond ±1.96, while the darker tails show outcomes at least as extreme as the observed z-statistic.\nAt the 5% level, we reject when z is below −1.96 or above 1.96. That happened in 4.77% of the simulated samples. Every one of those rejections is a Type I error, since the null was true every time. A 5% test is built to make that mistake about 5% of the time.\nThen I drew one sample from a population whose real mean was 41.2. Its mean was 41.405 hours, giving a z-statistic of 2.152 and a simulated two-sided p-value of 0.0300, so I rejected the null.\nThat 0.03 means a result at least this extreme would show up about 3% of the time if the true mean were 40. It isn’t the probability that the true mean is 40."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#limitations-and-takeaways",
+    "href": "blog/posts/post8/index.html#limitations-and-takeaways",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "Limitations and takeaways",
+    "text": "Limitations and takeaways\nEverything here is simulated normal data. Real working hours could be skewed, and in practice we almost never know the population standard deviation, so the z-test is a simplification.\nWhat stuck with me is that confidence intervals and p-values are both statements about repeating the process, not about the one sample in front of you. A single interval can miss, and a true null can get rejected. The simulations made it easy to see how often each happens."
+  },
+  {
+    "objectID": "blog/posts/post8/index.html#data-and-code",
+    "href": "blog/posts/post8/index.html#data-and-code",
+    "title": "Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?",
+    "section": "Data and Code",
+    "text": "Data and Code\nThis post uses simulated data, so no outside dataset is needed. The analysis uses Python, NumPy, Pandas, and Matplotlib, and the full simulation is in python/blog_post8_simulation.py. Running it reproduces all three figures and saves the results in data/derived/, with a fixed random seed for reproducibility."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Eric Lu",
+    "section": "",
+    "text": "Eric Lu\nUniversity of Pennsylvaina\nWelcome to my personal website.\n\nQuick Links"
   }
 ]

@@ -1,4 +1,3 @@
-
 # Computational Methods for Economists
 
 This repository contains my course website, blog posts, code, data-processing files, and visualizations for **Computational Methods for Economists**.
@@ -19,7 +18,7 @@ The website is built with Quarto and published through GitHub Pages.
 | Blog Post 8 | **Does a 95% Confidence Interval Really Contain the Truth 95% of the Time?** |
 | Blog Post 9 | **Does Tree Depth Matter for Stock Picking?** |
 | Blog Post 10 | **Can Past Payment Behavior Predict Credit Card Default?** |
-| Blog Post 11 | *To be added* |
+| Blog Post 11 | **What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis** |
 
 ## Repository Structure
 
@@ -983,26 +982,387 @@ blog/posts/post10/index.qmd
 
 ## Blog Post 11
 
-### Topic
+### What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis
 
-*To be added.*
+Blog Post 11 uses a Bayesian Structural Vector Autoregression (SVAR) to study how U.S. industrial production growth and inflation respond to an unexpected increase in the federal funds rate.
+
+The analysis focuses on a monetary policy shock that raises the federal funds rate by **one percentage point on impact**.
+
+The main questions are:
+
+- Does an unexpected rate increase reduce industrial production growth?
+- Does inflation decline after a monetary policy tightening?
+- How persistent are the estimated responses?
+
+The results were different from my initial expectations. The model estimated a persistent interest rate response, uncertain effects on industrial production growth, and a positive inflation response.
+
+This positive inflation response is related to the **price puzzle** discussed in the monetary economics literature.
 
 ### Data
 
-*To be added.*
+The analysis uses monthly macroeconomic data from the Federal Reserve Economic Data (FRED) database.
+
+Three series are included:
+
+| Variable | FRED Code | Description |
+|---|---|---|
+| Industrial Production | `INDPRO` | U.S. industrial production index |
+| Consumer Price Index | `CPIAUCSL` | Consumer Price Index for All Urban Consumers |
+| Federal Funds Rate | `FEDFUNDS` | Effective federal funds rate |
+
+The sample covers **January 1990 through December 2019**.
+
+The data contain 360 monthly observations before accounting for the lag structure.
+
+For estimation, I constructed:
+
+- **Industrial production growth:** Monthly log difference in industrial production, multiplied by 100.
+- **Inflation:** Monthly log difference in CPI, multiplied by 100.
+- **Federal funds rate:** Interest rate level, expressed in percentage points.
+
+After including two lags, the VAR uses **358 observations**.
+
+The three variables are standardized during estimation, and impulse responses are converted back into their original units.
+
+Data sources:
+
+- [FRED — Industrial Production](https://fred.stlouisfed.org/series/INDPRO)
+- [FRED — Consumer Price Index](https://fred.stlouisfed.org/series/CPIAUCSL)
+- [FRED — Federal Funds Rate](https://fred.stlouisfed.org/series/FEDFUNDS)
+
+The data preparation script is:
+
+```text
+R/blog_post11_data.R
+```
+
+Raw monthly data:
+
+```text
+data/raw/blog11_fred_monthly.csv
+```
+
+Processed VAR data:
+
+```text
+data/derived/blog11_var_data.csv
+```
+
+The first visualization is:
+
+```text
+images/blog11_macro_variables.png
+```
+
+It shows the historical movements of industrial production growth, monthly inflation, and the federal funds rate.
+
+### Bayesian SVAR Model
+
+I estimated a Bayesian VAR with two lags, using a Normal-Inverse-Wishart prior.
+
+The model includes three endogenous variables:
+
+```text
+ip_growth
+inflation
+fed_funds
+```
+
+To identify an unexpected monetary policy shock, I used Cholesky decomposition with the following ordering:
+
+```text
+Industrial Production Growth
+        ↓
+Inflation
+        ↓
+Federal Funds Rate
+```
+
+This ordering assumes that an unexpected monetary policy shock cannot affect industrial production growth or inflation contemporaneously within the same month.
+
+However, both variables can respond in subsequent months.
+
+The identification depends on this assumption. The estimated impulse responses should therefore be interpreted as conditional on the model specification rather than as definitive causal effects.
+
+### MCMC Estimation
+
+The posterior distribution was estimated using Gibbs sampling.
+
+The sampling setup was:
+
+| Setting | Value |
+|---|---:|
+| MCMC chains | 3 |
+| Burn-in iterations per chain | 750 |
+| Retained draws per chain | 1,000 |
+| Total retained posterior draws | 3,000 |
+| VAR lags | 2 |
+| Impulse response horizon | 24 months |
+| Credible interval | 90% |
+
+The analysis uses a fixed random seed of 2026.
+
+Convergence diagnostics include:
+
+- MCMC trace plots.
+- Gelman-Rubin R-hat statistics.
+- Effective sample sizes.
+- VAR stability checks.
+
+The diagnostics for four monitored parameters were:
+
+| Parameter | R-hat | Effective Sample Size |
+|---|---:|---:|
+| Industrial production lag coefficient | Approximately 1.00 | 2,896 |
+| Inflation lag coefficient | Approximately 1.00 | 2,833 |
+| Federal funds rate lag coefficient | Approximately 1.00 | 3,000 |
+| Federal funds rate residual variance | Approximately 1.00 | 2,878 |
+
+The results did not indicate obvious convergence problems for these monitored parameters.
+
+However, these diagnostics do not guarantee convergence for every parameter in the model.
+
+The MCMC trace plot is saved as:
+
+```text
+images/blog11_mcmc_trace.png
+```
+
+The convergence diagnostics are saved as:
+
+```text
+data/derived/blog11_mcmc_diagnostics.csv
+```
+
+### VAR Stability Check
+
+For each posterior draw, I calculated the maximum absolute eigenvalue of the VAR companion matrix.
+
+A draw was classified as stable when this value was below one.
+
+Of the 3,000 retained posterior draws:
+
+| Stability Measure | Result |
+|---|---:|
+| Total posterior draws | 3,000 |
+| Stable draws | 2,955 |
+| Unstable draws | 45 |
+| Stable share | **98.5%** |
+
+The main impulse response analysis uses the **2,955 stable posterior draws**.
+
+I also compared these results with impulse responses calculated using all 3,000 draws.
+
+The differences were very small, suggesting that the main findings were not driven by the small number of unstable VAR draws.
+
+This stability check does not establish robustness to alternative variable orderings, prior choices, or sample periods.
+
+### Impulse Response Results
+
+I examined the effects of a structural monetary policy shock that raises the federal funds rate by one percentage point on impact.
+
+Impulse responses were calculated for the following 24 months.
+
+The main figure displays posterior median responses and pointwise 90% credible intervals.
+
+The main results from stable posterior draws were:
+
+| Variable | Month 3 | Month 6 | Month 12 | Month 24 |
+|---|---:|---:|---:|---:|
+| Industrial Production Growth | 0.0345 | 0.0094 | 0.0074 | 0.0059 |
+| Monthly Inflation | 0.0209 | 0.0147 | 0.0131 | 0.0106 |
+| Federal Funds Rate | 0.713 | 0.691 | 0.626 | 0.513 |
+
+All values represent responses in percentage points relative to the no-shock path.
+
+**Federal Funds Rate**
+
+The estimated interest rate response was persistent.
+
+Although the shock raised the federal funds rate by one percentage point initially, the median response remained approximately 0.63 percentage points after 12 months and 0.51 percentage points after 24 months.
+
+**Industrial Production Growth**
+
+The industrial production growth response was relatively small.
+
+At 3, 6, 12, and 24 months, the pointwise 90% credible intervals all included zero.
+
+The model therefore did not provide clear evidence of a negative industrial production growth response at these horizons.
+
+**Inflation**
+
+The inflation response was more surprising.
+
+Instead of declining, monthly inflation showed a positive estimated response after the monetary policy shock.
+
+The median response was approximately:
+
+- 0.0209 percentage points after 3 months.
+- 0.0147 percentage points after 6 months.
+- 0.0131 percentage points after 12 months.
+- 0.0106 percentage points after 24 months.
+
+At these four horizons, the pointwise 90% credible intervals remained above zero.
+
+These results are consistent with the appearance of a **price puzzle** in the estimated model.
+
+However, the positive response should not be interpreted as definitive evidence that higher interest rates cause higher inflation.
+
+### Stability Sensitivity Analysis
+
+I compared the inflation impulse responses using all posterior draws and stable draws only.
+
+| Horizon | All Draws | Stable Draws Only |
+|---|---:|---:|
+| 3 months | 0.0210 | 0.0209 |
+| 6 months | 0.0148 | 0.0147 |
+| 12 months | 0.0132 | 0.0131 |
+| 24 months | 0.0107 | 0.0106 |
+
+The results barely changed after excluding unstable draws.
+
+The main conclusions also remained unchanged:
+
+- The interest rate response was persistent.
+- Industrial production growth responses were uncertain.
+- Inflation responses were positive at the selected horizons.
+
+The comparison is saved in:
+
+```text
+data/derived/blog11_irf_stability_check.csv
+```
+
+### Interpretation and Limitations
+
+The positive inflation response may reflect the price puzzle found in some VAR studies of monetary policy.
+
+One possible explanation is that the Federal Reserve responds to information about future inflation that is not fully captured by the model.
+
+If the SVAR does not include enough information about inflation expectations or other economic conditions, it may incorrectly attribute some of the Fed's response to an independent monetary policy shock.
+
+Several limitations are important:
+
+1. The model contains only three macroeconomic variables.
+2. The results depend on the Cholesky ordering and contemporaneous restrictions.
+3. The sample includes the 2008 financial crisis and a prolonged period of near-zero interest rates.
+4. The analysis uses a linear VAR with constant parameters.
+5. The stability sensitivity check does not test alternative priors or structural identification methods.
+
+Bayesian estimation provides a way to represent parameter uncertainty, but it does not automatically resolve problems of causal identification.
 
 ### Replication
 
-Analysis script:
+The analysis uses R and the following packages:
+
+```text
+tidyverse
+quantmod
+coda
+```
+
+Install the required packages if they are not already installed:
+
+```r
+install.packages(
+  c("tidyverse", "quantmod", "coda"),
+  repos = "https://cloud.r-project.org"
+)
+```
+
+**Step 1: Download and prepare the FRED data.**
+
+From the repository root, run:
+
+```r
+source("R/blog_post11_data.R")
+```
+
+The script downloads the three FRED series, constructs monthly growth and inflation variables, saves the processed dataset, and generates the macroeconomic time-series figure.
+
+**Step 2: Estimate the Bayesian SVAR.**
+
+The main analysis script is:
 
 ```text
 R/blog_post11_analysis.R
 ```
 
-Quarto source:
+To reproduce the estimation from the beginning, open the script and set:
+
+```r
+USE_SAVED_DRAWS <- FALSE
+```
+
+Then run:
+
+```r
+source("R/blog_post11_analysis.R")
+```
+
+The script estimates the Bayesian VAR using Gibbs sampling, saves the posterior draws, calculates convergence diagnostics, checks VAR stability, and generates impulse responses.
+
+The saved posterior draws are stored in:
 
 ```text
-blog/posts/post11/
+data/derived/blog11_posterior_draws.rds
+```
+
+For subsequent runs, set:
+
+```r
+USE_SAVED_DRAWS <- TRUE
+```
+
+This allows the script to reuse the saved draws without repeating MCMC estimation.
+
+If the saved posterior file is not available, the script runs the MCMC estimation from the beginning.
+
+**Step 3: Review the results.**
+
+The script produces the following derived files:
+
+```text
+data/derived/blog11_mcmc_diagnostics.csv
+data/derived/blog11_irf_summary.csv
+data/derived/blog11_irf_all_draws.csv
+data/derived/blog11_irf_stability_check.csv
+data/derived/blog11_posterior_draws.rds
+```
+
+The main impulse response results use stable posterior draws.
+
+The all-draw results are retained for the stability sensitivity comparison.
+
+**Step 4: Review the figures.**
+
+The figures used in Blog Post 11 are:
+
+```text
+images/blog11_macro_variables.png
+images/blog11_mcmc_trace.png
+images/blog11_monetary_policy_irf.png
+```
+
+The first figure shows the historical macroeconomic variables.
+
+The second shows MCMC trace plots for selected parameters.
+
+The third shows impulse responses to the identified monetary policy shock, including pointwise 90% credible intervals based on stable posterior draws.
+
+Only two R scripts are required:
+
+```text
+R/blog_post11_data.R
+R/blog_post11_analysis.R
+```
+
+The earlier `blog_post11_results.R` script is no longer needed because its functionality has been incorporated into the main analysis script.
+
+### Quarto Source
+
+```text
+blog/posts/post11/index.qmd
 ```
 
 ---

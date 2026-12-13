@@ -194,73 +194,60 @@ window.Quarto = {
 
 <section id="why-i-wanted-to-test-this" class="level2">
 <h2 class="anchored" data-anchor-id="why-i-wanted-to-test-this">Why I wanted to test this</h2>
-<p>When I see a 95% confidence interval in an economics paper, my first instinct is to read it as “there’s a 95% chance the true value is inside this interval.”</p>
-<p>That’s not quite what the usual frequentist interpretation says. The 95% describes the method: if we repeated the whole sampling process many times, about 95% of the intervals we built would contain the true value.</p>
-<p>I wanted to see this happen instead of just memorizing the definition. So I used Python to simulate a population, build confidence intervals, and count how often they actually contain the true mean. I also ran a similar simulation to look at hypothesis tests and p-values.</p>
+<p>When I see a 95% confidence interval in an economics paper, my first instinct is to read it as “there’s a 95% chance the true value is in here.” That’s not what the frequentist definition says. The 95% describes the method: if we repeated the sampling many times, about 95% of the intervals would contain the true value.</p>
+<p>I wanted to watch this happen instead of memorizing it, so I ran a few simulations in Python.</p>
 </section>
-<section id="starting-with-one-bootstrap-interval" class="level2">
-<h2 class="anchored" data-anchor-id="starting-with-one-bootstrap-interval">Starting with one bootstrap interval</h2>
-<p>I made up a population of weekly working hours that follows a normal distribution with a mean of 40 hours and a standard deviation of 8 hours.</p>
-<p>Since I built the population myself, I know the true mean is exactly 40. That’s what lets me check whether the intervals get it right.</p>
-<p>I first drew one random sample of 150 people. Its mean was <strong>40.527 hours</strong>, a little above the true mean.</p>
-<p>Then I bootstrapped it. I drew 150 observations <strong>with replacement</strong> from that sample, took the mean, and repeated this 1,000 times.</p>
+<section id="one-bootstrap-interval" class="level2">
+<h2 class="anchored" data-anchor-id="one-bootstrap-interval">One bootstrap interval</h2>
+<p>I simulated weekly working hours from a normal distribution with a mean of 40 and a standard deviation of 8. Since I chose the population, I know the true mean is exactly 40, so I can check whether an interval catches it.</p>
+<p>I drew one sample of 150 observations. Its mean was <strong>40.527 hours</strong>. Then I bootstrapped it: I drew 150 observations with replacement from that sample, took the mean, and repeated this 1,000 times.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../../../images/blog8_bootstrap_distribution.png" class="img-fluid figure-img" style="width:100.0%"></p>
 <figcaption>Bootstrap distribution of sample means.</figcaption>
 </figure>
 </div>
-<p><em>Figure 1. Bootstrap distribution from 1,000 resamples. Dashed lines mark the 95% percentile confidence interval, and the green line shows the true population mean.</em></p>
-<p>The bootstrap means spread out around the original sample mean. Taking the 2.5th and 97.5th percentiles gives a <strong>95% confidence interval of [39.205, 41.857]</strong>.</p>
-<p>This interval does contain 40. But one interval getting it right doesn’t show that the method works 95% of the time.</p>
+<p><em>Figure 1. Means from 1,000 bootstrap resamples. Dashed lines mark the 95% interval; the green line is the true mean.</em></p>
+<p>The 2.5th and 97.5th percentiles of these means give a <strong>95% confidence interval of [39.205, 41.857]</strong>. It contains 40, but one interval getting it right doesn’t show the method works 95% of the time.</p>
 </section>
 <section id="does-the-95-hold-up" class="level2">
 <h2 class="anchored" data-anchor-id="does-the-95-hold-up">Does the 95% hold up?</h2>
-<p>To check, I repeated the whole experiment 1,000 times.</p>
-<p>Each time, I drew a brand-new sample of 150 from the population, ran 1,000 bootstrap resamples on it, and built a new 95% interval. Then I checked whether that interval included 40.</p>
+<p>So I repeated the whole process 1,000 times. Each round used a fresh sample of 150, its own 1,000 bootstrap resamples, and a new interval. Then I checked whether that interval contained 40.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../../../images/blog8_confidence_interval_coverage.png" class="img-fluid figure-img" style="width:100.0%"></p>
 <figcaption>Coverage of bootstrap confidence intervals across repeated experiments.</figcaption>
 </figure>
 </div>
-<p><em>Figure 2. The first 80 simulated confidence intervals. Green intervals contain the true mean; red intervals miss it. The reported coverage rate uses all 1,000 experiments.</em></p>
-<p>Out of 1,000 intervals, <strong>945 contained the true mean and 55 missed it</strong>, a coverage rate of <strong>94.5%</strong>. That’s close to the 95% it’s supposed to be.</p>
-<p>Every sample came from the same population, but each one produced a different interval. Some sat higher, some lower, and a few missed 40 entirely.</p>
-<p>This is what the 95% actually refers to. The true mean is fixed at 40. What changes from sample to sample is the interval. The 95% is how often the method catches the true value across many samples. Once a single interval has been calculated, it either contains 40 or it doesn’t.</p>
+<p><em>Figure 2. The first 80 intervals. Green ones contain the true mean; red ones miss it. The coverage rate uses all 1,000.</em></p>
+<p><strong>945 of the 1,000 intervals contained the true mean and 55 missed it</strong>, a coverage rate of <strong>94.5%</strong>.</p>
+<p>Every sample came from the same population, yet every interval was different. Some sat high, some low, and a few missed 40 entirely. That’s what the 95% is about. The true mean never moves; the intervals do. The 95% is how often the method catches it across repeated samples. Any single interval either contains 40 or it doesn’t.</p>
+<p>Getting 94.5% instead of exactly 95% is normal. Some of that is random variation, and the bootstrap doesn’t guarantee exact coverage anyway.</p>
 </section>
-<section id="what-about-hypothesis-tests" class="level2">
-<h2 class="anchored" data-anchor-id="what-about-hypothesis-tests">What about hypothesis tests?</h2>
-<p>The same repeated-sampling idea is behind p-values.</p>
-<p>Say we want to test whether average weekly working time is 40 hours. Using <span class="math inline">\(\mu\)</span> for the population mean, the null hypothesis is</p>
+<section id="the-same-idea-behind-p-values" class="level2">
+<h2 class="anchored" data-anchor-id="the-same-idea-behind-p-values">The same idea behind p-values</h2>
+<p>Repeated sampling also explains p-values. Using <span class="math inline">\(\mu\)</span> for the population mean, I tested whether average weekly hours equal 40:</p>
 <p><span class="math display">\[H_0: \mu = 40\]</span></p>
-<p>To keep things simple, I treated the population standard deviation of 8 hours as known and used a two-sided z-test.</p>
-<p>I simulated 20,000 samples from a population where the null hypothesis is true and calculated a z-statistic for each one.</p>
+<p>To keep it simple, I treated the standard deviation of 8 as known and used a two-sided z-test. I simulated 20,000 samples from a population where this null hypothesis is true and computed a z-statistic for each.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../../../images/blog8_null_hypothesis_test.png" class="img-fluid figure-img" style="width:100.0%"></p>
 <figcaption>Simulated null distribution with rejection regions and p-value tails.</figcaption>
 </figure>
 </div>
-<p><em>Figure 3. Simulated z-statistics under the null hypothesis. The rejection regions are beyond ±1.96, while the p-value uses outcomes at least as extreme as the observed statistic.</em></p>
-<p>At the 5% level, we reject the null hypothesis when the z-statistic falls outside <strong>−1.96 to 1.96</strong>.</p>
-<p>In my simulation, that happened <strong>4.77% of the time</strong>, close to 5%. Every one of those rejections is a mistake, since the null hypothesis was true for all 20,000 samples.</p>
-<p>Next, I drew a separate sample from a population with a mean of 41.2 hours. Its mean was <strong>41.405 hours</strong>, which gives a z-statistic of <strong>2.152</strong>.</p>
-<p>The simulated two-sided p-value was <strong>0.0300</strong>, so I rejected the null hypothesis at the 5% level.</p>
-<p>That p-value means a result at least this extreme would show up about 3% of the time if the true mean were 40. It does not mean there’s a 3% chance that the true mean is 40.</p>
+<p><em>Figure 3. Simulated z-statistics under the null hypothesis. The rejection regions are beyond ±1.96, while the darker tails show outcomes at least as extreme as the observed z-statistic.</em></p>
+<p>At the 5% level, we reject when z is below −1.96 or above 1.96. That happened in <strong>4.77%</strong> of the simulated samples. Every one of those rejections is a Type I error, since the null was true every time. A 5% test is built to make that mistake about 5% of the time.</p>
+<p>Then I drew one sample from a population whose real mean was 41.2. Its mean was <strong>41.405 hours</strong>, giving a z-statistic of <strong>2.152</strong> and a simulated two-sided p-value of <strong>0.0300</strong>, so I rejected the null.</p>
+<p>That 0.03 means a result at least this extreme would show up about 3% of the time if the true mean were 40. It isn’t the probability that the true mean is 40.</p>
 </section>
 <section id="limitations-and-takeaways" class="level2">
 <h2 class="anchored" data-anchor-id="limitations-and-takeaways">Limitations and takeaways</h2>
-<p>All of this uses simulated normal data, not real working-hour data. Real data can be skewed or have other quirks that affect these methods. The hypothesis test also assumes the population standard deviation is known, which is rarely true in practice.</p>
-<p>The 94.5% coverage is close to 95%, but bootstrap intervals won’t always hit exactly 95% in every setting.</p>
-<p>Running these simulations made it clearer to me that confidence intervals and hypothesis tests are both statements about repeated sampling, not about a single sample. The bootstrap showed the uncertainty around one estimate, repeating the experiment showed what 95% coverage means, and the null simulations showed how a 5% test ends up rejecting a true hypothesis about 5% of the time.</p>
+<p>Everything here is simulated normal data. Real working hours could be skewed, and in practice we almost never know the population standard deviation, so the z-test is a simplification.</p>
+<p>What stuck with me is that confidence intervals and p-values are both statements about repeating the process, not about the one sample in front of you. A single interval can miss, and a true null can get rejected. The simulations made it easy to see how often each happens.</p>
 </section>
 <section id="data-and-code" class="level2">
 <h2 class="anchored" data-anchor-id="data-and-code">Data and Code</h2>
-<p>This post uses simulated data, so no outside dataset is needed.</p>
-<p>The analysis uses Python, NumPy, Pandas, and Matplotlib. The full simulation is in:</p>
-<p><code>python/blog_post8_simulation.py</code></p>
-<p>Running the script reproduces all three figures and saves the simulation results in <code>data/derived/</code>. A fixed random seed is used so the results can be reproduced.</p>
+<p>This post uses simulated data, so no outside dataset is needed. The analysis uses Python, NumPy, Pandas, and Matplotlib, and the full simulation is in <code>python/blog_post8_simulation.py</code>. Running it reproduces all three figures and saves the results in <code>data/derived/</code>, with a fixed random seed for reproducibility.</p>
 
 
 </section>

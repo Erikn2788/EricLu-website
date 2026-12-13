@@ -1,0 +1,124 @@
+---
+title: "What Happens After an Unexpected Fed Rate Hike? A Bayesian SVAR Analysis"
+date: "2026-12-12"
+categories: [R, Bayesian Statistics, Macroeconomics]
+image: "../../../images/blog11_monetary_policy_irf.png"
+description: "Using a Bayesian SVAR to study how inflation and industrial production respond to monetary policy shocks."
+---
+
+## Introduction
+
+When the Federal Reserve raises interest rates, the usual expectation is that economic activity slows and inflation falls. But how fast does that happen, and can we actually pull the effect of monetary policy out of historical data?
+
+In this post I use a Bayesian structural vector autoregression, or SVAR, to look at how U.S. industrial production and inflation respond to an unexpected increase in the federal funds rate.
+
+The results weren't what I expected, especially for inflation.
+
+## The Data
+
+I downloaded three monthly series from FRED:
+
+- **Industrial production, `INDPRO`:** a measure of economic activity.
+- **Consumer Price Index, `CPIAUCSL`:** used to calculate monthly inflation.
+- **Federal funds rate, `FEDFUNDS`:** a measure of short-term interest rates.
+
+The sample runs from January 1990 to December 2019, which gives 360 monthly observations.
+
+I turned industrial production and CPI into monthly log growth rates in percent, and left the federal funds rate in percentage points.
+
+![U.S. macroeconomic indicators from 1990 to 2019.](../../../images/blog11_macro_variables.png)
+
+## Why Use an SVAR?
+
+A regular vector autoregression, or VAR, uses past values of several variables to explain how they move together over time.
+
+The problem is that a regular VAR can't directly pick out an unexpected monetary policy shock.
+
+For example, the Fed might raise rates because it expects inflation to go up. If rates and inflation then rise together, that doesn't mean the higher rates caused the higher inflation.
+
+To deal with this, I used an SVAR with Cholesky identification, ordering the variables like this:
+
+**Industrial Production Growth → Inflation → Federal Funds Rate**
+
+This ordering assumes that an unexpected rate shock can't affect industrial production growth or inflation in the same month, though both can respond in later months.
+
+That's an assumption I'm making to identify the shock, not an established economic fact.
+
+## Bayesian Estimation and MCMC
+
+Instead of estimating the VAR with a single set of coefficients, I used a Bayesian approach.
+
+In Bayesian estimation, the **prior** is what we assume about the parameters before seeing the data. The **likelihood** measures how well different parameter values fit the data. Putting the two together gives the **posterior distribution**.
+
+I used a Normal-Inverse-Wishart prior and Gibbs sampling to draw from the posterior. The model includes two lags of each variable.
+
+I ran three MCMC chains, each with 750 burn-in iterations and 1,000 kept draws, for 3,000 posterior draws in total.
+
+To check convergence, I looked at trace plots, R-hat statistics, and effective sample sizes.
+
+![MCMC trace plots for selected VAR parameters.](../../../images/blog11_mcmc_trace.png)
+
+For the four parameters I monitored, R-hat was about 1.00, and the effective sample sizes ranged from about 2,833 to 3,000.
+
+I also checked whether each estimated VAR system was stable. Of the 3,000 posterior draws, 2,955, or 98.5%, were stable.
+
+I used the stable draws for the main impulse response analysis. When I compared those results with the ones from all 3,000 draws, there was very little difference.
+
+These checks look good, but they don't guarantee that every parameter has fully converged.
+
+## Impulse Response Results
+
+I calculated posterior impulse responses to an unexpected monetary policy shock that raises the federal funds rate by one percentage point on impact.
+
+The figure shows the median response and pointwise 90% credible intervals over the next 24 months.
+
+![Posterior impulse responses to an unexpected one-percentage-point interest rate increase.](../../../images/blog11_monetary_policy_irf.png)
+
+The interest rate stayed high for a long time. After 12 months, the median response was still about 0.63 percentage points, and after 24 months it was around 0.51.
+
+The response of industrial production growth was small. At three months, the median response was about 0.035 percentage points, but the 90% credible interval included zero.
+
+The intervals also included zero at 6, 12, and 24 months, so the model doesn't give clear evidence that industrial production growth fell at any of these horizons.
+
+Inflation was the surprise.
+
+Instead of falling, monthly inflation went up. Three months after the shock, the median response was about 0.021 percentage points. After 12 months, it was still positive at about 0.013.
+
+At 3, 6, 12, and 24 months, the 90% credible intervals for inflation sat entirely above zero.
+
+Dropping the unstable draws barely changed any of these results.
+
+## The Price Puzzle
+
+I expected higher interest rates to lower inflation, so this result caught me off guard.
+
+It turns out similar findings show up in other VAR studies of monetary policy. Economists call this the **price puzzle**.
+
+One possible explanation is that the Fed raises rates when it expects inflation to rise. If the model doesn't have enough information about inflation expectations or other economic conditions, it can't fully separate a true policy shock from the Fed reacting to the economy.
+
+My model has only three variables and uses one particular Cholesky ordering. Adding more indicators, changing the identification assumptions, or using a different sample period could change the results.
+
+The sample also includes the financial crisis and the years when rates were near zero, which may make a simple linear VAR a poor fit.
+
+So I wouldn't read the positive inflation response as proof that raising interest rates causes inflation.
+
+## Conclusion
+
+This project showed me why identifying monetary policy shocks is hard.
+
+The MCMC diagnostics looked good, and leaving out the unstable draws didn't really change the results.
+
+The model found a persistent interest rate response, an unclear effect on industrial production growth, and a positive inflation response.
+
+My main takeaway is that Bayesian methods help measure uncertainty, but they don't automatically solve the problem of identifying cause and effect. The assumptions behind the SVAR matter just as much as how it's estimated.
+
+## Data and Code
+
+The analysis uses monthly data from [Federal Reserve Economic Data, FRED](https://fred.stlouisfed.org/).
+
+The R scripts are:
+
+- `R/blog_post11_data.R` downloads and prepares the macroeconomic data.
+- `R/blog_post11_analysis.R` estimates the Bayesian VAR, checks MCMC convergence, and calculates the impulse responses.
+
+The analysis was done in R using `tidyverse`, `quantmod`, and `coda`.
